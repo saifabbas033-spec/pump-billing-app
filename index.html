@@ -182,11 +182,22 @@
         </div>
         <div>
           <label>Customer</label>
-          <input type="text" id="eCustomer" placeholder="Customer name" />
+          <select id="eCustomer">
+            <option value="">Loading customers...</option>
+          </select>
         </div>
       </div>
       <button class="btn btn-primary" onclick="saveDailyEntry()">Save Entry</button>
       <span id="entryMsg" style="font-weight:bold;"></span>
+
+      <div style="margin-top:18px; padding:12px; background:#f8fafc; border:1px solid #ddd; border-radius:8px; max-width:420px;">
+        <label>Naya Customer Add Karein</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="newCustomerName" placeholder="Customer ka naam likhein" />
+          <button class="btn btn-success" style="margin:0; white-space:nowrap;" onclick="addNewCustomer()">+ Add</button>
+        </div>
+        <span id="custMsg" style="font-size:13px; font-weight:bold;"></span>
+      </div>
     </div>
 
     <!-- TAB 2: MONTHLY BILL GENERATOR & PRINT FORMAT -->
@@ -203,7 +214,9 @@
           </div>
           <div>
             <label>Customer Name</label>
-            <input type="text" id="bCustomer" placeholder="Party name" />
+            <select id="bCustomer">
+              <option value="">-- All Customers --</option>
+            </select>
           </div>
         </div>
         <button class="btn btn-primary" onclick="fetchBillEntries()">Load Month Entries</button>
@@ -364,6 +377,56 @@
         onFuelChange();
       } catch (e) {
         console.error("Rates load error", e);
+      }
+    }
+
+    async function loadCustomers() {
+      const eSel = document.getElementById("eCustomer");
+      const bSel = document.getElementById("bCustomer");
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getCustomers`);
+        const list = await res.json();
+        eSel.innerHTML = '<option value="">-- Select Customer --</option>';
+        bSel.innerHTML = '<option value="">-- All Customers --</option>';
+        list.forEach(name => {
+          const opt1 = document.createElement("option");
+          opt1.value = name;
+          opt1.textContent = name;
+          eSel.appendChild(opt1);
+
+          const opt2 = document.createElement("option");
+          opt2.value = name;
+          opt2.textContent = name;
+          bSel.appendChild(opt2);
+        });
+      } catch (e) {
+        eSel.innerHTML = '<option value="">List load nahi hui</option>';
+      }
+    }
+
+    async function addNewCustomer() {
+      const nameInput = document.getElementById("newCustomerName");
+      const customerName = nameInput.value.trim();
+      const msg = document.getElementById("custMsg");
+
+      if (!customerName) {
+        msg.textContent = "Naam likhein.";
+        return;
+      }
+
+      msg.textContent = "Adding...";
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify({ action: "addCustomer", customerName })
+        });
+        nameInput.value = "";
+        msg.textContent = "Customer add ho gaya!";
+        await loadCustomers();
+        document.getElementById("eCustomer").value = customerName;
+      } catch (e) {
+        msg.textContent = "Error: Add nahi hua.";
       }
     }
 
@@ -541,6 +604,7 @@
 
     loadVehicles();
     loadRates();
+    loadCustomers();
   </script>
 </body>
 </html>
