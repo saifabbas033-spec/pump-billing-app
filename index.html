@@ -306,15 +306,16 @@
           </div>
           <div>
             <label>Bill Month</label>
-            <input type="month" id="bMonth" />
+            <input type="month" id="bMonth" onchange="fetchNextBillNo()" />
           </div>
           <div>
             <label>Customer Name</label>
             <select id="bCustomer" onchange="fetchNextBillNo()">
-              <option value="">-- All Customers --</option>
+              <option value="">-- Select Customer --</option>
             </select>
           </div>
         </div>
+        <div id="savedBillsInfo" style="font-size:13px; font-weight:bold; color:#1a3c6e; margin-bottom:8px;"></div>
         <button class="btn btn-primary" onclick="fetchBillEntries()">Load Month Entries</button>
         <button class="btn btn-success" onclick="saveMonthBill()">Save to MONTH BILLS</button>
         <button class="btn btn-secondary" onclick="window.print()">Print / Save PDF</button>
@@ -554,7 +555,7 @@
         const res = await fetch(`${SCRIPT_URL}?action=getCustomers`);
         const list = await res.json();
         eSel.innerHTML = '<option value="">-- Select Customer --</option>';
-        bSel.innerHTML = '<option value="">-- All Customers --</option>';
+        bSel.innerHTML = '<option value="">-- Select Customer --</option>';
         list.forEach(name => {
           const opt1 = document.createElement("option");
           opt1.value = name;
@@ -573,18 +574,32 @@
 
     async function fetchNextBillNo() {
       const customer = document.getElementById("bCustomer").value.trim();
+      const month = document.getElementById("bMonth").value;
       const bNoInput = document.getElementById("bNo");
+      const infoDiv = document.getElementById("savedBillsInfo");
+
       if (!customer) {
         bNoInput.value = "";
+        infoDiv.textContent = "";
         return;
       }
+
       bNoInput.value = "...";
+      infoDiv.textContent = "Checking saved bills...";
+
       try {
-        const res = await fetch(`${SCRIPT_URL}?action=getNextBillNo&customer=${encodeURIComponent(customer)}`);
+        const res = await fetch(`${SCRIPT_URL}?action=getNextBillNo&customer=${encodeURIComponent(customer)}&month=${encodeURIComponent(month)}`);
         const data = await res.json();
         bNoInput.value = data.nextBillNo;
+
+        if (data.savedBills && data.savedBills.length > 0) {
+          infoDiv.textContent = `Saved bills (${formatMonthName(month)}): ${data.savedBills.join(", ")} | Next: ${data.nextBillNo}`;
+        } else {
+          infoDiv.textContent = `Is month koi bill save nahi hua hai | Next: ${data.nextBillNo}`;
+        }
       } catch (e) {
         bNoInput.value = "";
+        infoDiv.textContent = "";
       }
     }
 
@@ -675,7 +690,6 @@
       const amount = parseFloat(amountInput.value) || 0;
       const customer = customerSelect.value.trim();
 
-      // Sabhi borders pehle normal karein
       dateInput.style.border = "1px solid #ccc";
       vehicleSelect.style.border = "1px solid #ccc";
       litersInput.style.border = "1px solid #ccc";
@@ -768,10 +782,14 @@
       const month = document.getElementById("bMonth").value;
       const customerSelect = document.getElementById("bCustomer");
       const customer = customerSelect.value.trim();
-      const billNo = document.getElementById("bNo").value.trim();
+      const billNoInput = document.getElementById("bNo");
+      const billNo = billNoInput.value.trim();
       const msg = document.getElementById("billMsg");
 
-      // Customer select nahi hone par entries load hone se rokein
+      customerSelect.style.border = "1px solid #ccc";
+      billNoInput.style.border = "1px solid #ccc";
+      msg.textContent = "";
+
       if (!customer) {
         msg.textContent = "⚠️ Customer not selected!";
         msg.style.color = "red";
@@ -781,29 +799,38 @@
         return;
       }
 
-      // Customer select ho toh border aur message normal karein
-      customerSelect.style.border = "1px solid #ccc";
-      msg.textContent = "";
+      if (!billNo) {
+        msg.textContent = "⚠️ Bill No dalein!";
+        msg.style.color = "red";
+        billNoInput.style.border = "2px solid red";
+        billNoInput.focus();
+        alert("Bill No dalein!");
+        return;
+      }
 
       document.getElementById("pCustomer").textContent = customer.toUpperCase();
-      document.getElementById("pBillNo").textContent = billNo || "-";
+      document.getElementById("pBillNo").textContent = billNo;
       document.getElementById("pMonth").textContent = formatMonthName(month);
 
       const tbody = document.getElementById("billTableBody");
       tbody.innerHTML = "<tr><td colspan='7'>Loading...</td></tr>";
 
       try {
-        const res = await fetch(`${SCRIPT_URL}?action=getEntries&month=${encodeURIComponent(month)}&customer=${encodeURIComponent(customer)}`);
+        const res = await fetch(`${SCRIPT_URL}?action=getEntries&month=${encodeURIComponent(month)}&customer=${encodeURIComponent(customer)}&billNo=${encodeURIComponent(billNo)}`);
         const data = await res.json();
         tbody.innerHTML = "";
         let total = 0;
 
         if (!data.length) {
-          tbody.innerHTML = "<tr><td colspan='7'>Is month mein koi entry nahi mili.</td></tr>";
+          const warn = "Is Customer ka is Bill No par koi entry nahi hai!";
+          tbody.innerHTML = `<tr><td colspan='7' style='color:red; font-weight:bold; text-align:center;'>⚠️ ${warn}</td></tr>`;
+          msg.textContent = "⚠️ " + warn;
+          msg.style.color = "red";
           document.getElementById("pSubTotal").textContent = "0.00";
           document.getElementById("pRoundOff").textContent = "0.00";
           document.getElementById("pTotal").textContent = "0.00";
           updateAmountWords();
+          alert(warn);
           return;
         }
 
@@ -837,11 +864,18 @@
 
     async function saveMonthBill() {
       const billNo = document.getElementById("bNo").value.trim();
+      const customer = document.getElementById("bCustomer").value.trim();
       const totalVal = parseFloat(document.getElementById("pTotal").textContent.replace(/,/g, "")) || 0;
       const msg = document.getElementById("billMsg");
 
+      if (!customer) {
+        msg.textContent = "⚠️ Pehle Customer select karein!";
+        msg.style.color = "red";
+        return;
+      }
+
       if (!billNo) {
-        msg.textContent = "Pehle Bill No dalein!";
+        msg.textContent = "⚠️ Pehle Bill No dalein!";
         msg.style.color = "red";
         return;
       }
@@ -850,7 +884,7 @@
         action: "saveMonthBill",
         billNo: billNo,
         billMonth: document.getElementById("bMonth").value,
-        customer: document.getElementById("bCustomer").value.trim(),
+        customer: customer,
         totalAmount: totalVal
       };
 
@@ -871,6 +905,7 @@
         } else {
           msg.textContent = "Saved in MONTH BILLS!";
           msg.style.color = "green";
+          fetchNextBillNo();
         }
       } catch (e) {
         msg.textContent = "Error saving bill.";
