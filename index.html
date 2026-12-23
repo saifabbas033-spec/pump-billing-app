@@ -661,6 +661,23 @@
     }
 
     async function saveDailyEntry() {
+      const customerSelect = document.getElementById("eCustomer");
+      const customer = customerSelect.value.trim();
+      const msg = document.getElementById("entryMsg");
+
+      // Customer select nahi hone par entry save hone se rokein
+      if (!customer) {
+        msg.textContent = "⚠️ Customer not selected!";
+        msg.style.color = "red";
+        customerSelect.style.border = "2px solid red";
+        customerSelect.focus();
+        alert("Customer not selected!");
+        return;
+      }
+
+      // Customer select ho toh border normal karein
+      customerSelect.style.border = "1px solid #ccc";
+
       const payload = {
         action: "addEntry",
         date: document.getElementById("eDate").value,
@@ -669,18 +686,22 @@
         liters: parseFloat(document.getElementById("eLiters").value) || 0,
         rate: parseFloat(document.getElementById("eRate").value) || 0,
         amount: parseFloat(document.getElementById("eAmount").value) || 0,
-        customer: document.getElementById("eCustomer").value.trim()
+        customer: customer
       };
-      const msg = document.getElementById("entryMsg");
+
       msg.textContent = "Saving...";
+      msg.style.color = "#1a3c6e";
+
       try {
         await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(payload) });
         msg.textContent = "Saved in BILLS!";
+        msg.style.color = "green";
         document.getElementById("eVehicle").value = "";
         document.getElementById("eLiters").value = "";
         document.getElementById("eAmount").value = "";
       } catch (e) {
         msg.textContent = "Error saving entry.";
+        msg.style.color = "red";
       }
     }
 
