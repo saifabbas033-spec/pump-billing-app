@@ -143,6 +143,20 @@
       margin-top: 12px;
       line-height: 1.7;
     }
+    .signature-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 28px;
+      padding-top: 8px;
+      font-size: 13px;
+    }
+    .sig-right {
+      text-align: center;
+    }
+    .sig-space {
+      height: 55px; /* Stamp aur signature ke liye khali jagah */
+    }
     @media (max-width: 600px) {
       table {
         font-size: 11px;
@@ -200,13 +214,20 @@
         margin-top: 0;
       }
       th, td {
-        padding: 2.5px 5px;
-        line-height: 1.15;
+        padding: 2px 5px;
+        line-height: 1.1;
       }
       .total-box {
-        font-size: 12px;
-        margin-top: 6px;
-        line-height: 1.35;
+        font-size: 11px;
+        margin-top: 5px;
+        line-height: 1.3;
+      }
+      .signature-box {
+        margin-top: 14px;
+        font-size: 11px;
+      }
+      .sig-space {
+        height: 48px;
       }
     }
   </style>
@@ -339,6 +360,17 @@
           </div>
           <div style="text-align:left; margin-top:8px; font-size:13px;">
             <strong>Amount in Words:</strong> <span id="pAmountWords">Zero Rupees Only</span>
+          </div>
+        </div>
+
+        <div class="signature-box">
+          <div class="sig-left">
+            <strong>Customer's Signature</strong>
+          </div>
+          <div class="sig-right">
+            <strong>For M/S MADHUPUR AUTOMOBILES</strong>
+            <div class="sig-space"></div>
+            <div>Authorised Signatory / Stamp</div>
           </div>
         </div>
       </div>
