@@ -95,7 +95,8 @@
     .btn-secondary { background: #e0e4ea; color: #222; }
     .bill-header {
       text-align: center;
-      border: 2px solid #000;
+      border: 1px solid #000;
+      border-bottom: none;
       padding: 10px 14px;
       margin-bottom: 0;
       background: #ffeb3b;
@@ -310,48 +311,48 @@
           <table style="margin-top:0;">
             <thead>
               <tr>
-                <th>No.</th>
-                <th>DATE</th>
-                <th>FUEL TYPE</th>
-                <th class="num">LITERS</th>
-                <th>VEHICLE NO.</th>
-                <th class="num">RATE</th>
-                <th class="num">AMOUNT</th>
+                <th style="width:6%;">No.</th>
+                <th style="width:14%;">DATE</th>
+                <th style="width:14%;">FUEL TYPE</th>
+                <th class="num" style="width:12%;">LITERS</th>
+                <th style="width:24%;">VEHICLE NO.</th>
+                <th class="num" style="width:13%;">RATE</th>
+                <th class="num" style="width:17%;">AMOUNT</th>
               </tr>
             </thead>
             <tbody id="billTableBody"></tbody>
+            <tbody style="font-weight:bold;">
+              <tr>
+                <td rowspan="5" style="border-bottom:1px solid #000;"></td>
+                <td colspan="2">TOTAL PETROL</td>
+                <td class="num" id="pTotalPetrol">0.00</td>
+                <td colspan="2">TOTAL AMOUNT</td>
+                <td class="num" id="pSubTotal">0.00</td>
+              </tr>
+              <tr>
+                <td colspan="2">TOTAL DIESEL</td>
+                <td class="num" id="pTotalDiesel">0.00</td>
+                <td colspan="2">ROUND OFF</td>
+                <td class="num" id="pRoundOff">0.00</td>
+              </tr>
+              <tr>
+                <td colspan="2">TOTAL LITERS</td>
+                <td class="num" id="pTotalLiters">0.00</td>
+                <td colspan="2">GRAND TOTAL</td>
+                <td class="num" id="pTotal">0.00</td>
+              </tr>
+              <tr>
+                <td colspan="2" style="white-space:nowrap;">Rupees in word:</td>
+                <td colspan="4" style="text-align:center;" id="pAmountWords">Zero Rupees Only</td>
+              </tr>
+              <tr>
+                <td colspan="6" style="text-align:center; padding-top:38px; padding-bottom:8px; font-size:15px;">
+                  SIGNATURE &amp; STAMP :
+                </td>
+              </tr>
+            </tbody>
           </table>
         </div>
-
-        <table class="summary-table" style="margin-top:0; border-top:none; font-weight:bold;">
-          <tr>
-            <td style="width:28%; border-top:none;">TOTAL PETROL</td>
-            <td class="num" style="width:15%; border-top:none;" id="pTotalPetrol">0.00</td>
-            <td style="width:32%; border-top:none;">TOTAL AMOUNT</td>
-            <td class="num" style="width:25%; border-top:none;" id="pSubTotal">0.00</td>
-          </tr>
-          <tr>
-            <td>TOTAL DIESEL</td>
-            <td class="num" id="pTotalDiesel">0.00</td>
-            <td>ROUND OFF</td>
-            <td class="num" id="pRoundOff">0.00</td>
-          </tr>
-          <tr>
-            <td>TOTAL LITERS</td>
-            <td class="num" id="pTotalLiters">0.00</td>
-            <td>GRAND TOTAL</td>
-            <td class="num" id="pTotal">0.00</td>
-          </tr>
-          <tr>
-            <td style="white-space:nowrap;">Rupees in word:</td>
-            <td colspan="3" style="text-align:center;" id="pAmountWords">Zero Rupees Only</td>
-          </tr>
-          <tr>
-            <td colspan="4" style="text-align:center; padding-top:38px; padding-bottom:8px; font-size:15px;">
-              SIGNATURE &amp; STAMP :
-            </td>
-          </tr>
-        </table>
       </div>
     </div>
 
