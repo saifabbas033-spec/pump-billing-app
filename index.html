@@ -141,7 +141,7 @@
     }
     @media print {
       @page { margin: 0; }
-      * {
+- {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
@@ -708,6 +708,11 @@
     loadVehicles();
     loadRates();
     loadCustomers();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
   </script>
 </body>
 </html>
