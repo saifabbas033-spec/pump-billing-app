@@ -214,7 +214,7 @@
           </div>
           <div>
             <label>Customer Name</label>
-            <select id="bCustomer">
+            <select id="bCustomer" onchange="fetchNextBillNo()">
               <option value="">-- All Customers --</option>
             </select>
           </div>
@@ -401,6 +401,23 @@
         });
       } catch (e) {
         eSel.innerHTML = '<option value="">List load nahi hui</option>';
+      }
+    }
+
+    async function fetchNextBillNo() {
+      const customer = document.getElementById("bCustomer").value.trim();
+      const bNoInput = document.getElementById("bNo");
+      if (!customer) {
+        bNoInput.value = "";
+        return;
+      }
+      bNoInput.value = "...";
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getNextBillNo&customer=${encodeURIComponent(customer)}`);
+        const data = await res.json();
+        bNoInput.value = data.nextBillNo;
+      } catch (e) {
+        bNoInput.value = "";
       }
     }
 
