@@ -155,15 +155,59 @@
       }
     }
     @media print {
-      @page { margin: 0; }
+      @page {
+        size: A4 portrait;
+        margin: 6mm;
+      }
       * {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
       .no-print { display: none !important; }
-      body { background: #fff; padding: 14px; margin: 0; }
-      .container { box-shadow: none; padding: 0; max-width: 100%; }
+      body {
+        background: #fff;
+        padding: 0;
+        margin: 0;
+      }
+      .container {
+        box-shadow: none;
+        padding: 0;
+        max-width: 100%;
+      }
       .table-wrap { overflow: visible; }
+      .bill-header {
+        padding: 6px 10px;
+      }
+      .pump-name {
+        font-size: 20px;
+        margin: 2px 0;
+      }
+      .pump-sub {
+        font-size: 11px;
+        margin: 1px 0;
+      }
+      .bill-meta-bar {
+        margin-top: 4px;
+        font-size: 12px;
+      }
+      .customer-banner {
+        font-size: 14px;
+        padding: 3px 10px;
+        margin: 4px -10px -6px -10px;
+      }
+      table {
+        font-size: 10px;
+        margin-top: 0;
+      }
+      th, td {
+        padding: 2.5px 5px;
+        line-height: 1.15;
+      }
+      .total-box {
+        font-size: 12px;
+        margin-top: 6px;
+        line-height: 1.35;
+      }
     }
   </style>
 </head>
