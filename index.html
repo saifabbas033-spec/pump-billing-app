@@ -59,6 +59,10 @@
       border-radius: 5px;
       box-sizing: border-box;
     }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -139,15 +143,27 @@
       margin-top: 12px;
       line-height: 1.7;
     }
+    @media (max-width: 600px) {
+      table {
+        font-size: 11px;
+      }
+      th, td {
+        padding: 4px;
+      }
+      .pump-name {
+        font-size: 20px;
+      }
+    }
     @media print {
       @page { margin: 0; }
-- {
+      * {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
       .no-print { display: none !important; }
       body { background: #fff; padding: 14px; margin: 0; }
       .container { box-shadow: none; padding: 0; max-width: 100%; }
+      .table-wrap { overflow: visible; }
     }
   </style>
 </head>
@@ -254,20 +270,22 @@
           <div class="customer-banner" id="pCustomer">-</div>
         </div>
 
-        <table style="margin-top:0;">
-          <thead>
-            <tr>
-              <th>No.</th>
-              <th>DATE</th>
-              <th>FUEL TYPE</th>
-              <th class="num">LITERS</th>
-              <th>VEHICLE NO.</th>
-              <th class="num">RATE</th>
-              <th class="num">AMOUNT</th>
-            </tr>
-          </thead>
-          <tbody id="billTableBody"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table style="margin-top:0;">
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>DATE</th>
+                <th>FUEL TYPE</th>
+                <th class="num">LITERS</th>
+                <th>VEHICLE NO.</th>
+                <th class="num">RATE</th>
+                <th class="num">AMOUNT</th>
+              </tr>
+            </thead>
+            <tbody id="billTableBody"></tbody>
+          </table>
+        </div>
 
         <div class="total-box">
           <div>Sub Total: ₹ <span id="pSubTotal">0.00</span></div>
