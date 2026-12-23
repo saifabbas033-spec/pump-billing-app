@@ -378,15 +378,22 @@
     <!-- TAB 3: SAVED MONTH BILLS HISTORY -->
     <div id="historySection" style="display:none;" class="no-print">
       <h2>Saved Month Bills History</h2>
-      <div class="grid" style="max-width:400px;">
+      <div class="grid" style="max-width:600px;">
         <div>
           <label>Select Month</label>
           <input type="month" id="hMonth" />
+        </div>
+        <div>
+          <label>Customer Name</label>
+          <select id="hCustomer">
+            <option value="">-- Select Customer --</option>
+          </select>
         </div>
         <div style="display:flex; align-items:flex-end;">
           <button class="btn btn-primary" style="margin:0;" onclick="loadMonthHistory()">Show History</button>
         </div>
       </div>
+      <span id="historyMsg" style="font-weight:bold; display:block; margin-top:6px;"></span>
 
       <table>
         <thead>
@@ -551,11 +558,13 @@
     async function loadCustomers() {
       const eSel = document.getElementById("eCustomer");
       const bSel = document.getElementById("bCustomer");
+      const hSel = document.getElementById("hCustomer");
       try {
         const res = await fetch(`${SCRIPT_URL}?action=getCustomers`);
         const list = await res.json();
         eSel.innerHTML = '<option value="">-- Select Customer --</option>';
         bSel.innerHTML = '<option value="">-- Select Customer --</option>';
+        hSel.innerHTML = '<option value="">-- Select Customer --</option>';
         list.forEach(name => {
           const opt1 = document.createElement("option");
           opt1.value = name;
@@ -566,6 +575,11 @@
           opt2.value = name;
           opt2.textContent = name;
           bSel.appendChild(opt2);
+
+          const opt3 = document.createElement("option");
+          opt3.value = name;
+          opt3.textContent = name;
+          hSel.appendChild(opt3);
         });
       } catch (e) {
         eSel.innerHTML = '<option value="">List load nahi hui</option>';
@@ -915,15 +929,34 @@
 
     async function loadMonthHistory() {
       const month = document.getElementById("hMonth").value;
+      const customerSelect = document.getElementById("hCustomer");
+      const customer = customerSelect.value.trim();
+      const msg = document.getElementById("historyMsg");
       const tbody = document.getElementById("historyBody");
+
+      customerSelect.style.border = "1px solid #ccc";
+      msg.textContent = "";
+
+      if (!customer) {
+        msg.textContent = "⚠️ Customer not selected!";
+        msg.style.color = "red";
+        customerSelect.style.border = "2px solid red";
+        customerSelect.focus();
+        alert("Customer not selected!");
+        return;
+      }
+
       tbody.innerHTML = "<tr><td colspan='5'>Loading...</td></tr>";
 
       try {
-        const res = await fetch(`${SCRIPT_URL}?action=getMonthBills&month=${encodeURIComponent(month)}`);
-        const data = await res.json();
+        const res = await fetch(`${SCRIPT_URL}?action=getMonthBills&month=${encodeURIComponent(month)}&customer=${encodeURIComponent(customer)}`);
+        const allData = await res.json();
+
+        const data = allData.filter(b => String(b.customer || "").trim().toLowerCase() === customer.toLowerCase());
+
         tbody.innerHTML = "";
         if (!data.length) {
-          tbody.innerHTML = "<tr><td colspan='5'>Is month mein koi saved bill nahi hai.</td></tr>";
+          tbody.innerHTML = "<tr><td colspan='5'>Is customer ka is month mein koi saved bill nahi hai.</td></tr>";
           return;
         }
         window.savedBills = data;
