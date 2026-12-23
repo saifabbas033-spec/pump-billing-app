@@ -84,8 +84,6 @@
     .btn-primary { background: #1a3c6e; color: #fff; }
     .btn-success { background: #1f7a3f; color: #fff; }
     .btn-secondary { background: #e0e4ea; color: #222; }
-    
-    /* BILL HEADER FORMAT */
     .bill-header {
       text-align: center;
       border: 2px solid #000;
@@ -146,9 +144,10 @@
       <button id="tabEntry" class="active" onclick="showTab('entry')">1. Daily Entry</button>
       <button id="tabBill" onclick="showTab('bill')">2. Monthly Bill / Print</button>
       <button id="tabHistory" onclick="showTab('history')">3. Month Bills History</button>
+      <button id="tabRate" onclick="showTab('rate')">4. Update Rate</button>
     </div>
 
-    <!-- TAB 1: DAILY ENTRY (Saves to BILLS sheet) -->
+    <!-- TAB 1: DAILY ENTRY -->
     <div id="entrySection" class="no-print">
       <h2>Daily Fuel Entry (BILLS)</h2>
       <div class="grid">
@@ -158,15 +157,15 @@
         </div>
         <div>
           <label>Vehicle No</label>
-          <input type="text" id="eVehicle" placeholder="JH15..." />
+          <select id="eVehicle" onchange="onVehicleSelect()">
+            <option value="">Loading vehicles...</option>
+          </select>
         </div>
         <div>
           <label>Fuel Type</label>
-          <select id="eFuel">
-            <option>MS</option>
-            <option>HSD</option>
-            <option>XP</option>
-            <option>LUBRICANT</option>
+          <select id="eFuel" onchange="onFuelChange()">
+            <option value="DIESEL">DIESEL</option>
+            <option value="PETROL">PETROL</option>
           </select>
         </div>
         <div>
@@ -213,7 +212,6 @@
         <span id="billMsg" style="font-weight:bold;"></span>
       </div>
 
-      <!-- PRINTABLE BILL FORMAT -->
       <div id="printArea">
         <div class="bill-header">
           <div class="bill-title">BILL</div>
@@ -277,15 +275,43 @@
         <tbody id="historyBody"></tbody>
       </table>
     </div>
+
+    <!-- TAB 4: UPDATE FUEL RATES (DATE-WISE HISTORY) -->
+    <div id="rateSection" style="display:none;" class="no-print">
+      <h2>Update Fuel Rates</h2>
+      <div class="grid" style="max-width:600px;">
+        <div>
+          <label>Date</label>
+          <input type="date" id="uDate" />
+        </div>
+        <div>
+          <label>Fuel Type</label>
+          <select id="uFuel" onchange="fillCurrentRateToEdit()">
+            <option value="DIESEL">DIESEL</option>
+            <option value="PETROL">PETROL</option>
+          </select>
+        </div>
+        <div>
+          <label>New Rate (₹)</label>
+          <input type="number" step="0.01" id="uRate" placeholder="100.57" />
+        </div>
+      </div>
+      <button class="btn btn-success" onclick="saveUpdatedRate()">Update Rate</button>
+      <span id="rateMsg" style="font-weight:bold;"></span>
+    </div>
   </div>
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzdEXa82vIEnLCTGS8moDzaHE2kDafk3Jm95rGGZRNqjR3cY0cWdo_SzjXPggeG-vI_/exec";
 
+    let vehicleDataList = [];
+    let fuelRates = {};
+
     const today = new Date();
     const curDate = today.toISOString().split("T")[0];
     const curMonth = today.toISOString().slice(0, 7);
     document.getElementById("eDate").value = curDate;
+    document.getElementById("uDate").value = curDate;
     document.getElementById("bMonth").value = curMonth;
     document.getElementById("hMonth").value = curMonth;
 
@@ -300,15 +326,91 @@
       document.getElementById("entrySection").style.display = tab === "entry" ? "block" : "none";
       document.getElementById("billSection").style.display = tab === "bill" ? "block" : "none";
       document.getElementById("historySection").style.display = tab === "history" ? "block" : "none";
+      document.getElementById("rateSection").style.display = tab === "rate" ? "block" : "none";
       document.getElementById("tabEntry").classList.toggle("active", tab === "entry");
       document.getElementById("tabBill").classList.toggle("active", tab === "bill");
       document.getElementById("tabHistory").classList.toggle("active", tab === "history");
+      document.getElementById("tabRate").classList.toggle("active", tab === "rate");
+      if (tab === "rate") fillCurrentRateToEdit();
     }
 
     function calcEntryAmt() {
       const l = parseFloat(document.getElementById("eLiters").value) || 0;
       const r = parseFloat(document.getElementById("eRate").value) || 0;
       document.getElementById("eAmount").value = (l * r).toFixed(2);
+    }
+
+    async function loadVehicles() {
+      const sel = document.getElementById("eVehicle");
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getVehicles`);
+        vehicleDataList = await res.json();
+        sel.innerHTML = '<option value="">-- Select Vehicle --</option>';
+        vehicleDataList.forEach(v => {
+          const opt = document.createElement("option");
+          opt.value = v.vehicleNo;
+          opt.textContent = v.vehicleNo;
+          sel.appendChild(opt);
+        });
+      } catch (e) {
+        sel.innerHTML = '<option value="">List load nahi hui</option>';
+      }
+    }
+
+    async function loadRates() {
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getRates`);
+        fuelRates = await res.json();
+        onFuelChange();
+      } catch (e) {
+        console.error("Rates load error", e);
+      }
+    }
+
+    function onFuelChange() {
+      const f = document.getElementById("eFuel").value.toUpperCase();
+      if (fuelRates[f] !== undefined) {
+        document.getElementById("eRate").value = fuelRates[f];
+        calcEntryAmt();
+      }
+    }
+
+    function onVehicleSelect() {
+      const selected = document.getElementById("eVehicle").value;
+      const match = vehicleDataList.find(v => v.vehicleNo === selected);
+      if (match) {
+        document.getElementById("eLiters").value = match.liters;
+        if (match.fuelType) {
+          document.getElementById("eFuel").value = match.fuelType;
+        }
+        onFuelChange();
+      }
+    }
+
+    function fillCurrentRateToEdit() {
+      const f = document.getElementById("uFuel").value.toUpperCase();
+      document.getElementById("uRate").value = fuelRates[f] !== undefined ? fuelRates[f] : "";
+    }
+
+    async function saveUpdatedRate() {
+      const date = document.getElementById("uDate").value;
+      const fuelType = document.getElementById("uFuel").value;
+      const rate = parseFloat(document.getElementById("uRate").value) || 0;
+      const msg = document.getElementById("rateMsg");
+      msg.textContent = "Updating...";
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify({ action: "updateRate", date, fuelType, rate })
+        });
+        fuelRates[fuelType.toUpperCase()] = rate;
+        onFuelChange();
+        msg.textContent = "Rate history mein add ho gaya!";
+      } catch (e) {
+        msg.textContent = "Error updating rate.";
+      }
     }
 
     async function saveDailyEntry() {
@@ -436,6 +538,9 @@
       showTab("bill");
       fetchBillEntries();
     }
+
+    loadVehicles();
+    loadRates();
   </script>
 </body>
 </html>
