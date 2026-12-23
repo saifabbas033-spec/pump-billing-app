@@ -533,4 +533,114 @@
       const billNo = document.getElementById("bNo").value.trim();
 
       document.getElementById("pCustomer").textContent = customer ? customer.toUpperCase() : "ALL CUSTOMERS";
-      document.getElement
+      document.getElementById("pBillNo").textContent = billNo || "-";
+      document.getElementById("pMonth").textContent = formatMonthName(month);
+
+      const tbody = document.getElementById("billTableBody");
+      tbody.innerHTML = "<tr><td colspan='7'>Loading...</td></tr>";
+
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getEntries&month=${encodeURIComponent(month)}&customer=${encodeURIComponent(customer)}`);
+        const data = await res.json();
+        tbody.innerHTML = "";
+        let total = 0;
+
+        if (!data.length) {
+          tbody.innerHTML = "<tr><td colspan='7'>Is month mein koi entry nahi mili.</td></tr>";
+          document.getElementById("pSubTotal").textContent = "0.00";
+          document.getElementById("pRoundOff").textContent = "0.00";
+          document.getElementById("pTotal").textContent = "0.00";
+          return;
+        }
+
+        data.forEach((r, idx) => {
+          const amt = parseFloat(r.amount) || 0;
+          total += amt;
+          tbody.innerHTML += `
+            <tr>
+              <td>${idx + 1}</td>
+              <td>${r.date}</td>
+              <td>${r.fuelType}</td>
+              <td class="num">${Number(r.liters).toFixed(2)}</td>
+              <td>${r.vehicleNo}</td>
+              <td class="num">${Number(r.rate).toFixed(2)}</td>
+              <td class="num">${amt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            </tr>
+          `;
+        });
+
+        const roundedTotal = Math.round(total);
+        const roundOff = roundedTotal - total;
+
+        document.getElementById("pSubTotal").textContent = total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById("pRoundOff").textContent = (roundOff >= 0 ? "+" : "") + roundOff.toFixed(2);
+        document.getElementById("pTotal").textContent = roundedTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      } catch (e) {
+        tbody.innerHTML = "<tr><td colspan='7'>Data load error.</td></tr>";
+      }
+    }
+
+    async function saveMonthBill() {
+      const totalVal = parseFloat(document.getElementById("pTotal").textContent.replace(/,/g, "")) || 0;
+      const payload = {
+        action: "saveMonthBill",
+        billNo: document.getElementById("bNo").value.trim(),
+        billMonth: document.getElementById("bMonth").value,
+        customer: document.getElementById("bCustomer").value.trim(),
+        totalAmount: totalVal
+      };
+      const msg = document.getElementById("billMsg");
+      msg.textContent = "Saving...";
+      try {
+        await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(payload) });
+        msg.textContent = "Saved in MONTH BILLS!";
+      } catch (e) {
+        msg.textContent = "Error saving bill.";
+      }
+    }
+
+    async function loadMonthHistory() {
+      const month = document.getElementById("hMonth").value;
+      const tbody = document.getElementById("historyBody");
+      tbody.innerHTML = "<tr><td colspan='5'>Loading...</td></tr>";
+
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getMonthBills&month=${encodeURIComponent(month)}`);
+        const data = await res.json();
+        tbody.innerHTML = "";
+        if (!data.length) {
+          tbody.innerHTML = "<tr><td colspan='5'>Is month mein koi saved bill nahi hai.</td></tr>";
+          return;
+        }
+        window.savedBills = data;
+        data.forEach((b, i) => {
+          tbody.innerHTML += `
+            <tr>
+              <td>${b.billNo}</td>
+              <td>${b.billMonth}</td>
+              <td>${b.customer}</td>
+              <td class="num">${Number(b.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+              <td><button class="btn btn-secondary" style="margin:0; padding:6px 10px;" onclick="reopenBill(${i})">Open Bill</button></td>
+            </tr>
+          `;
+        });
+      } catch (e) {
+        tbody.innerHTML = "<tr><td colspan='5'>History load error.</td></tr>";
+      }
+    }
+
+    function reopenBill(i) {
+      const b = window.savedBills[i];
+      document.getElementById("bNo").value = b.billNo;
+      document.getElementById("bMonth").value = b.billMonth;
+      document.getElementById("bCustomer").value = b.customer;
+      showTab("bill");
+      fetchBillEntries();
+    }
+
+    loadVehicles();
+    loadRates();
+    loadCustomers();
+  </script>
+</body>
+</html>
