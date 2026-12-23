@@ -666,21 +666,45 @@
     }
 
     async function saveMonthBill() {
+      const billNo = document.getElementById("bNo").value.trim();
       const totalVal = parseFloat(document.getElementById("pTotal").textContent.replace(/,/g, "")) || 0;
+      const msg = document.getElementById("billMsg");
+
+      if (!billNo) {
+        msg.textContent = "Pehle Bill No dalein!";
+        msg.style.color = "red";
+        return;
+      }
+
       const payload = {
         action: "saveMonthBill",
-        billNo: document.getElementById("bNo").value.trim(),
+        billNo: billNo,
         billMonth: document.getElementById("bMonth").value,
         customer: document.getElementById("bCustomer").value.trim(),
         totalAmount: totalVal
       };
-      const msg = document.getElementById("billMsg");
-      msg.textContent = "Saving...";
+
+      msg.textContent = "Checking & Saving...";
+      msg.style.color = "#1a3c6e";
+
       try {
-        await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(payload) });
-        msg.textContent = "Saved in MONTH BILLS!";
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+
+        if (result.status === "duplicate") {
+          msg.textContent = "⚠️ " + result.message;
+          msg.style.color = "red";
+          alert(result.message);
+        } else {
+          msg.textContent = "Saved in MONTH BILLS!";
+          msg.style.color = "green";
+        }
       } catch (e) {
         msg.textContent = "Error saving bill.";
+        msg.style.color = "red";
       }
     }
 
