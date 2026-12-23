@@ -72,6 +72,10 @@
     th {
       background: #eef2f7;
     }
+    .num {
+      text-align: right !important;
+      font-variant-numeric: tabular-nums;
+    }
     .btn {
       padding: 10px 16px;
       border: none;
@@ -132,9 +136,10 @@
       margin-top: 12px;
     }
     @media print {
+      @page { margin: 0; }
       .no-print { display: none !important; }
-      body { background: #fff; padding: 0; }
-      .container { box-shadow: none; padding: 0; }
+      body { background: #fff; padding: 14px; margin: 0; }
+      .container { box-shadow: none; padding: 0; max-width: 100%; }
     }
   </style>
 </head>
@@ -247,10 +252,10 @@
               <th>No.</th>
               <th>DATE</th>
               <th>FUEL TYPE</th>
-              <th>LITERS</th>
+              <th class="num">LITERS</th>
               <th>VEHICLE NO.</th>
-              <th>RATE</th>
-              <th>AMOUNT</th>
+              <th class="num">RATE</th>
+              <th class="num">AMOUNT</th>
             </tr>
           </thead>
           <tbody id="billTableBody"></tbody>
@@ -281,7 +286,7 @@
             <th>Bill No</th>
             <th>Bill Month</th>
             <th>Customer</th>
-            <th>Total Amount (₹)</th>
+            <th class="num">Total Amount (₹)</th>
             <th>Action</th>
           </tr>
         </thead>
@@ -549,26 +554,27 @@
               <td>${idx + 1}</td>
               <td>${r.date}</td>
               <td>${r.fuelType}</td>
-              <td>${r.liters}</td>
+              <td class="num">${Number(r.liters).toFixed(2)}</td>
               <td>${r.vehicleNo}</td>
-              <td>${Number(r.rate).toFixed(2)}</td>
-              <td>${amt.toFixed(2)}</td>
+              <td class="num">${Number(r.rate).toFixed(2)}</td>
+              <td class="num">${amt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
             </tr>
           `;
         });
-        document.getElementById("pTotal").textContent = total.toFixed(2);
+        document.getElementById("pTotal").textContent = total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       } catch (e) {
         tbody.innerHTML = "<tr><td colspan='7'>Data load error.</td></tr>";
       }
     }
 
     async function saveMonthBill() {
+      const totalVal = parseFloat(document.getElementById("pTotal").textContent.replace(/,/g, "")) || 0;
       const payload = {
         action: "saveMonthBill",
         billNo: document.getElementById("bNo").value.trim(),
         billMonth: document.getElementById("bMonth").value,
         customer: document.getElementById("bCustomer").value.trim(),
-        totalAmount: parseFloat(document.getElementById("pTotal").textContent) || 0
+        totalAmount: totalVal
       };
       const msg = document.getElementById("billMsg");
       msg.textContent = "Saving...";
@@ -600,7 +606,7 @@
               <td>${b.billNo}</td>
               <td>${b.billMonth}</td>
               <td>${b.customer}</td>
-              <td>${Number(b.totalAmount).toFixed(2)}</td>
+              <td class="num">${Number(b.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
               <td><button class="btn btn-secondary" style="margin:0; padding:6px 10px;" onclick="reopenBill(${i})">Open Bill</button></td>
             </tr>
           `;
