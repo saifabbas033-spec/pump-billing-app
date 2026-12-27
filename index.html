@@ -438,6 +438,15 @@
       return `${months[parseInt(m, 10) - 1]}/${y}`;
     }
 
+    function formatDisplayDate(d) {
+      if (!d) return "";
+      const parts = String(d).trim().split("-");
+      if (parts.length === 3 && parts[0].length === 4) {
+        return `${parts[2]}-${parts[1]}-${parts[0]}`; // 23-12-2026
+      }
+      return d;
+    }
+
     function showTab(tab) {
       document.getElementById("entrySection").style.display = tab === "entry" ? "block" : "none";
       document.getElementById("billSection").style.display = tab === "bill" ? "block" : "none";
@@ -848,7 +857,7 @@
           tbody.innerHTML += `
             <tr>
               <td>${idx + 1}</td>
-              <td>${r.date}</td>
+              <td>${formatDisplayDate(r.date)}</td>
               <td>${r.fuelType}</td>
               <td class="num">${Number(r.liters).toFixed(2)}</td>
               <td>${r.vehicleNo}</td>
