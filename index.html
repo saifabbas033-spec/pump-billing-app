@@ -264,6 +264,20 @@
         </div>
         <span id="custMsg" style="font-size:13px; font-weight:bold;"></span>
       </div>
+
+      <div style="margin-top:12px; padding:12px; background:#f8fafc; border:1px solid #ddd; border-radius:8px; max-width:420px;">
+        <label>Naya Vehicle Add Karein (VEHICLE LIST)</label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="newVehicleNo" placeholder="Vehicle No (jaise JH15E1234)" style="flex:2; min-width:140px;" />
+          <input type="number" step="0.01" id="newVehicleLiters" placeholder="Liters" style="flex:1; min-width:75px;" />
+          <select id="newVehicleFuel" style="flex:1; min-width:95px;">
+            <option value="DIESEL">DIESEL</option>
+            <option value="PETROL">PETROL</option>
+          </select>
+          <button class="btn btn-success" style="margin:0; white-space:nowrap;" onclick="addNewVehicle()">+ Add</button>
+        </div>
+        <span id="vehMsg" style="font-size:13px; font-weight:bold;"></span>
+      </div>
     </div>
 
     <!-- TAB 2: MONTHLY BILL GENERATOR & PRINT FORMAT -->
@@ -642,6 +656,39 @@
       }
     }
 
+    async function addNewVehicle() {
+      const vInput = document.getElementById("newVehicleNo");
+      const lInput = document.getElementById("newVehicleLiters");
+      const fSelect = document.getElementById("newVehicleFuel");
+      const msg = document.getElementById("vehMsg");
+
+      const vehicleNo = vInput.value.trim().toUpperCase();
+      const liters = parseFloat(lInput.value) || "";
+      const fuelType = fSelect.value;
+
+      if (!vehicleNo) {
+        msg.textContent = "Vehicle No likhein.";
+        return;
+      }
+
+      msg.textContent = "Adding...";
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify({ action: "addVehicle", vehicleNo, liters, fuelType })
+        });
+        vInput.value = "";
+        lInput.value = "";
+        msg.textContent = "Vehicle add ho gaya!";
+        await loadVehicles();
+        document.getElementById("eVehicle").value = vehicleNo;
+        onVehicleSelect();
+      } catch (e) {
+        msg.textContent = "Error: Add nahi hua.";
+      }
+    }
+
     function onFuelChange() {
       const f = document.getElementById("eFuel").value.toUpperCase();
       if (fuelRates[f] !== undefined) {
@@ -812,12 +859,12 @@
         return;
       }
 
-      if (!billNo) {
-        msg.textContent = "⚠️ Bill No dalein!";
+      if (!billNo || billNo === "...") {
+        msg.textContent = "⚠️ Bill No load hone dein ya dalein!";
         msg.style.color = "red";
         billNoInput.style.border = "2px solid red";
         billNoInput.focus();
-        alert("Bill No dalein!");
+        alert("Bill No load hone dein ya dalein!");
         return;
       }
 
@@ -901,7 +948,7 @@
         return;
       }
 
-      if (!billNo) {
+      if (!billNo || billNo === "...") {
         msg.textContent = "⚠️ Pehle Bill No dalein!";
         msg.style.color = "red";
         return;
