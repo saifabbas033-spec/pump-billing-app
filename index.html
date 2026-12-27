@@ -446,6 +446,11 @@
       return d;
     }
 
+    function formatBillNo(n) {
+      const num = String(n || "").trim();
+      return /^\d+$/.test(num) ? num.padStart(2, "0") : num;
+    }
+
     function showTab(tab) {
       document.getElementById("entrySection").style.display = tab === "entry" ? "block" : "none";
       document.getElementById("billSection").style.display = tab === "bill" ? "block" : "none";
@@ -596,12 +601,14 @@
       try {
         const res = await fetch(`${SCRIPT_URL}?action=getNextBillNo&customer=${encodeURIComponent(customer)}&month=${encodeURIComponent(month)}`);
         const data = await res.json();
-        bNoInput.value = data.nextBillNo;
+        const nextFormatted = formatBillNo(data.nextBillNo);
+        bNoInput.value = nextFormatted;
 
         if (data.savedBills && data.savedBills.length > 0) {
-          infoDiv.textContent = `Saved bills (${formatMonthName(month)}): ${data.savedBills.join(", ")} | Next: ${data.nextBillNo}`;
+          const savedFormatted = data.savedBills.map(b => formatBillNo(b));
+          infoDiv.textContent = `Saved bills (${formatMonthName(month)}): ${savedFormatted.join(", ")} | Next: ${nextFormatted}`;
         } else {
-          infoDiv.textContent = `Is month koi bill save nahi hua hai | Next: ${data.nextBillNo}`;
+          infoDiv.textContent = `Is month koi bill save nahi hua hai | Next: ${nextFormatted}`;
         }
       } catch (e) {
         bNoInput.value = "";
@@ -815,7 +822,7 @@
       }
 
       document.getElementById("pCustomer").textContent = customer.toUpperCase();
-      document.getElementById("pBillNo").textContent = billNo;
+      document.getElementById("pBillNo").textContent = formatBillNo(billNo);
       document.getElementById("pMonth").textContent = formatMonthName(month);
 
       const tbody = document.getElementById("billTableBody");
@@ -969,7 +976,7 @@
         data.forEach((b, i) => {
           tbody.innerHTML += `
             <tr>
-              <td>${b.billNo}</td>
+              <td>${formatBillNo(b.billNo)}</td>
               <td>${b.billMonth}</td>
               <td>${b.customer}</td>
               <td class="num">${Number(b.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
@@ -984,7 +991,7 @@
 
     function reopenBill(i) {
       const b = window.savedBills[i];
-      document.getElementById("bNo").value = b.billNo;
+      document.getElementById("bNo").value = formatBillNo(b.billNo);
       document.getElementById("bMonth").value = b.billMonth;
       document.getElementById("bCustomer").value = b.customer;
       showTab("bill");
