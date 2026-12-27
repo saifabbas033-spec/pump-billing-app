@@ -224,9 +224,8 @@
         </div>
         <div>
           <label>Vehicle No</label>
-          <select id="eVehicle" onchange="onVehicleSelect()">
-            <option value="">Loading vehicles...</option>
-          </select>
+          <input type="text" id="eVehicle" list="vehicleListOptions" placeholder="Loading vehicles..." oninput="onVehicleSelect()" autocomplete="off" />
+          <datalist id="vehicleListOptions"></datalist>
         </div>
         <div>
           <label>Fuel Type</label>
@@ -521,19 +520,20 @@
     }
 
     async function loadVehicles() {
-      const sel = document.getElementById("eVehicle");
+      const dl = document.getElementById("vehicleListOptions");
+      const inp = document.getElementById("eVehicle");
       try {
         const res = await fetch(`${SCRIPT_URL}?action=getVehicles`);
         vehicleDataList = await res.json();
-        sel.innerHTML = '<option value="">-- Select Vehicle --</option>';
+        dl.innerHTML = "";
         vehicleDataList.forEach(v => {
           const opt = document.createElement("option");
           opt.value = v.vehicleNo;
-          opt.textContent = v.vehicleNo;
-          sel.appendChild(opt);
+          dl.appendChild(opt);
         });
+        inp.placeholder = "Type ya select karein...";
       } catch (e) {
-        sel.innerHTML = '<option value="">List load nahi hui</option>';
+        inp.placeholder = "List load nahi hui";
       }
     }
 
