@@ -256,16 +256,21 @@
       <button class="btn btn-primary" onclick="saveDailyEntry()">Save Entry</button>
       <span id="entryMsg" style="font-weight:bold;"></span>
 
-      <div style="margin-top:18px; padding:12px; background:#f8fafc; border:1px solid #ddd; border-radius:8px; max-width:420px;">
+      <div style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary" style="margin:0;" onclick="toggleBox('custAddBox')">+ Naya Customer Add</button>
+        <button type="button" class="btn btn-secondary" style="margin:0;" onclick="toggleBox('vehAddBox')">+ Naya Vehicle Add</button>
+      </div>
+
+      <div id="custAddBox" style="display:none; margin-top:10px; padding:12px; background:#f8fafc; border:1px solid #ddd; border-radius:8px; max-width:420px;">
         <label>Naya Customer Add Karein</label>
         <div style="display:flex; gap:8px;">
           <input type="text" id="newCustomerName" placeholder="Customer ka naam likhein" />
-          <button class="btn btn-success" style="margin:0; white-space:nowrap;" onclick="addNewCustomer()">+ Add</button>
+          <button class="btn btn-success" style="margin:0; white-space:nowrap;" onclick="addNewCustomer()">Save</button>
         </div>
         <span id="custMsg" style="font-size:13px; font-weight:bold;"></span>
       </div>
 
-      <div style="margin-top:12px; padding:12px; background:#f8fafc; border:1px solid #ddd; border-radius:8px; max-width:420px;">
+      <div id="vehAddBox" style="display:none; margin-top:10px; padding:12px; background:#f8fafc; border:1px solid #ddd; border-radius:8px; max-width:420px;">
         <label>Naya Vehicle Add Karein (VEHICLE LIST)</label>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <input type="text" id="newVehicleNo" placeholder="Vehicle No (jaise JH15E1234)" style="flex:2; min-width:140px;" />
@@ -274,7 +279,7 @@
             <option value="DIESEL">DIESEL</option>
             <option value="PETROL">PETROL</option>
           </select>
-          <button class="btn btn-success" style="margin:0; white-space:nowrap;" onclick="addNewVehicle()">+ Add</button>
+          <button class="btn btn-success" style="margin:0; white-space:nowrap;" onclick="addNewVehicle()">Save</button>
         </div>
         <span id="vehMsg" style="font-size:13px; font-weight:bold;"></span>
       </div>
@@ -475,6 +480,11 @@
       document.getElementById("tabHistory").classList.toggle("active", tab === "history");
       document.getElementById("tabRate").classList.toggle("active", tab === "rate");
       if (tab === "rate") fillCurrentRateToEdit();
+    }
+
+    function toggleBox(id) {
+      const box = document.getElementById(id);
+      box.style.display = box.style.display === "none" ? "block" : "none";
     }
 
     // Converts an amount into Indian English words (Crore, Lakh, Thousand).
