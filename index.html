@@ -274,17 +274,45 @@
         <div><label>Date</label><input type="date" id="cDate" /></div>
         <div>
           <label>FUEL TYPE</label>
-          <select id="cFuel"><option value="XP">XP</option><option value="MS">MS</option><option value="HSD">HSD</option></select>
+          <select id="cFuel" onchange="applyChallanPreset()">
+            <option value="XP">XP</option>
+            <option value="MS">MS</option>
+            <option value="HSD">HSD</option>
+          </select>
         </div>
         <div><label>Challane No</label><input type="text" id="cNo" placeholder="CH-001" /></div>
-        <div><label>Quantity (Liters)</label><input type="number" step="0.01" id="cQty" /></div>
+        <div>
+          <label>Quantity (Liters)</label>
+          <select id="cQty" onchange="applyChallanPreset()"></select>
+        </div>
         <div><label>Ex. Value (₹)</label><input type="number" step="0.01" id="cExVal" oninput="calcChallanGross()" /></div>
         <div><label>Cess (₹)</label><input type="number" step="0.01" id="cCess" value="0" oninput="calcChallanGross()" /></div>
         <div><label>Vat tax (₹)</label><input type="number" step="0.01" id="cVat" oninput="calcChallanGross()" /></div>
         <div><label>Gross Amount (₹)</label><input type="number" step="0.01" id="cGross" readonly /></div>
       </div>
       <button class="btn btn-primary" onclick="saveChallan()">Save Challan</button>
+      <button type="button" class="btn btn-secondary" onclick="toggleBox('challanPresetBox')">+ Add / Update Quantity Preset</button>
       <span id="challanMsg" style="font-weight:bold;"></span>
+
+      <div id="challanPresetBox" style="display:none; margin-top:12px; padding:12px; background:#f8fafc; border:1px solid #ddd; border-radius:8px;">
+        <label style="margin-bottom:8px; color:#1a3c6e;">Naya Quantity Add ya Auto-Fill Value Save Karein</label>
+        <div class="grid" style="margin-bottom:8px;">
+          <div>
+            <label>Fuel Type</label>
+            <select id="pFuel">
+              <option value="XP">XP</option>
+              <option value="MS">MS</option>
+              <option value="HSD">HSD</option>
+            </select>
+          </div>
+          <div><label>Quantity (L)</label><input type="number" id="pQty" placeholder="e.g. 16000" /></div>
+          <div><label>Ex. Value (₹)</label><input type="number" step="0.01" id="pExVal" placeholder="328406.04" /></div>
+          <div><label>Cess (₹)</label><input type="number" step="0.01" id="pCess" placeholder="4000" /></div>
+          <div><label>Vat tax (₹)</label><input type="number" step="0.01" id="pVat" placeholder="73129.33" /></div>
+        </div>
+        <button type="button" class="btn btn-success" style="margin:0;" onclick="saveChallanPreset()">Save Preset</button>
+        <span id="presetMsg" style="font-size:13px; font-weight:bold; margin-left:8px;"></span>
+      </div>
     </div>
 
     <!-- 6. LUBRICATES -->
@@ -616,6 +644,80 @@
       } catch (e) { msg.textContent = "Error saving."; msg.style.color = "red"; }
     }
 
+    // Challan Quantity Dropdown & Auto-Fill Presets
+    const DEFAULT_CHALLAN_QTYS = [4000, 8000, 12000];
+    const DEFAULT_CHALLAN_PRESETS = {
+      "MS_4000":  { ex: 328406.04, cess: 4000.00, vat: 73129.33 },
+      "HSD_8000": { ex: 634470.64, cess: 8000.00, vat: 141343.54 }
+    };
+
+    function getChallanQtys() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("challanQtys"));
+        return (Array.isArray(saved) && saved.length) ? saved : DEFAULT_CHALLAN_QTYS;
+      } catch (e) { return DEFAULT_CHALLAN_QTYS; }
+    }
+    function getChallanPresets() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("challanPresets"));
+        return saved ? { ...DEFAULT_CHALLAN_PRESETS, ...saved } : DEFAULT_CHALLAN_PRESETS;
+      } catch (e) { return DEFAULT_CHALLAN_PRESETS; }
+    }
+    function renderChallanQtyDropdown(selectedVal) {
+      const sel = document.getElementById("cQty");
+      if (!sel) return;
+      const qtys = getChallanQtys().sort((a, b) => a - b);
+      sel.innerHTML = '<option value="">-- Select --</option>';
+      qtys.forEach(q => {
+        const o = document.createElement("option");
+        o.value = q;
+        o.textContent = q + " L";
+        sel.appendChild(o);
+      });
+      if (selectedVal) sel.value = selectedVal;
+    }
+    function applyChallanPreset() {
+      const fuel = document.getElementById("cFuel").value;
+      const qty = document.getElementById("cQty").value;
+      if (!qty) return;
+      const presets = getChallanPresets();
+      const p = presets[`${fuel}_${qty}`];
+      if (p) {
+        document.getElementById("cExVal").value = p.ex;
+        document.getElementById("cCess").value = p.cess;
+        document.getElementById("cVat").value = p.vat;
+        calcChallanGross();
+      } else {
+        document.getElementById("cExVal").value = "";
+        document.getElementById("cCess").value = (parseFloat(qty) || 0).toFixed(2);
+        document.getElementById("cVat").value = "";
+        document.getElementById("cGross").value = "";
+      }
+    }
+    function saveChallanPreset() {
+      const fuel = document.getElementById("pFuel").value;
+      const qty = parseInt(document.getElementById("pQty").value, 10);
+      const ex = parseFloat(document.getElementById("pExVal").value) || 0;
+      const cess = parseFloat(document.getElementById("pCess").value) || 0;
+      const vat = parseFloat(document.getElementById("pVat").value) || 0;
+      const msg = document.getElementById("presetMsg");
+      if (!qty || qty <= 0) { msg.textContent = "⚠️ Quantity bharein!"; msg.style.color = "red"; return; }
+
+      const qtys = getChallanQtys();
+      if (!qtys.includes(qty)) {
+        qtys.push(qty);
+        localStorage.setItem("challanQtys", JSON.stringify(qtys));
+      }
+      const presets = getChallanPresets();
+      presets[`${fuel}_${qty}`] = { ex, cess, vat };
+      localStorage.setItem("challanPresets", JSON.stringify(presets));
+
+      renderChallanQtyDropdown(qty);
+      document.getElementById("cFuel").value = fuel;
+      applyChallanPreset();
+      msg.textContent = `${fuel} ${qty}L Saved!`; msg.style.color = "green";
+    }
+
     // Challan Calculation (with Cess)
     function calcChallanGross() {
       const ex = parseFloat(document.getElementById("cExVal").value) || 0;
@@ -855,7 +957,7 @@
       showTab("bill"); fetchBillEntries();
     }
 
-    loadVehicles(); loadRates(); loadCustomers();
+    loadVehicles(); loadRates(); loadCustomers(); renderChallanQtyDropdown();
   </script>
   <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
 </body>
