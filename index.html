@@ -102,6 +102,7 @@
     <button class="nav-item" id="nav_pl" onclick="showTab('pl')">7. P&amp;L &amp; Tank Variation</button>
     <button class="nav-item" id="nav_rate" onclick="showTab('rate')">8. Update Fuel Rate</button>
     <button class="nav-item" id="nav_diphist" onclick="showTab('diphist')">9. Dip / Volume / Sale History</button>
+    <button class="nav-item" id="nav_challanhist" onclick="showTab('challanhist')">10. Challan History / Print</button>
   </div>
 
   <div class="container">
@@ -407,18 +408,49 @@
         </table>
       </div>
     </div>
+
+    <!-- 10. CHALLAN HISTORY / PRINT (PDF FORMAT) -->
+    <div id="challanhistSection" style="display:none;">
+      <div class="no-print" style="margin-bottom:14px; padding:12px; background:#f8fafc; border-radius:8px;">
+        <div class="grid" style="max-width:600px;">
+          <div>
+            <label>Select Month</label>
+            <input type="month" id="chMonth" onchange="loadChallanHistory()" />
+          </div>
+          <div>
+            <label>Fuel Type</label>
+            <select id="chFuel" onchange="renderChallanHistory()">
+              <option value="ALL">All (MS + HSD + XP)</option>
+              <option value="MS">Petrol (MS)</option>
+              <option value="HSD">Diesel (HSD)</option>
+              <option value="XP">Xtra Premium (XP)</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="loadChallanHistory()">Show History</button>
+        <button class="btn btn-secondary" onclick="window.print()">Print / Save A4 PDF</button>
+      </div>
+
+      <div id="challanPrintArea" style="padding:10px; background:#fff;">
+        <div style="text-align:center; margin-bottom:14px;">
+          <div style="font-size:20px; font-weight:bold; color:#000;">Madhupur Auto Mobiles (College Road Madhupur Deoghar Jharkhand)</div>
+          <div style="font-size:15px; font-weight:bold; margin-top:4px; color:#333;" id="chPrintMonthTitle">Month -</div>
+        </div>
+        <div id="chTablesContainer"></div>
+      </div>
+    </div>
   </div>
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzdEXa82vIEnLCTGS8moDzaHE2kDafk3Jm95rGGZRNqjR3cY0cWdo_SzjXPggeG-vI_/exec";
-    let vehicleDataList = [], fuelRates = {}, dipHistoryCache = [];
+    let vehicleDataList = [], fuelRates = {}, dipHistoryCache = [], challanHistoryCache = [];
     let meterState = { prevCumSale: 0, prevTotVar: 0, prevTotAmt: 0, prevTotPL: 0 };
 
     const today = new Date();
     const curDate = today.toISOString().split("T")[0];
     const curMonth = today.toISOString().slice(0, 7);
     ["eDate", "uDate", "mDate", "cDate", "lDate"].forEach(id => document.getElementById(id).value = curDate);
-    ["bMonth", "hMonth", "plMonth", "dhMonth"].forEach(id => document.getElementById(id).value = curMonth);
+    ["bMonth", "hMonth", "plMonth", "dhMonth", "chMonth"].forEach(id => document.getElementById(id).value = curMonth);
 
     function openDrawer() { document.getElementById("drawerMenu").classList.add("open"); document.getElementById("drawerOverlay").classList.add("open"); }
     function closeDrawer() { document.getElementById("drawerMenu").classList.remove("open"); document.getElementById("drawerOverlay").classList.remove("open"); }
@@ -432,7 +464,8 @@
       lube: { sec: "lubeSection", title: "Lubricates Entry" },
       pl: { sec: "plSection", title: "P&L & Tank Variation" },
       rate: { sec: "rateSection", title: "Update Fuel Rate" },
-      diphist: { sec: "diphistSection", title: "Dip / Volume / Sale History" }
+      diphist: { sec: "diphistSection", title: "Dip / Volume / Sale History" },
+      challanhist: { sec: "challanhistSection", title: "Challan History / Print" }
     };
 
     function showTab(tab) {
@@ -446,6 +479,7 @@
       if (tab === "meter") onMeterFuelChange();
       if (tab === "pl") loadPLSummary();
       if (tab === "diphist") loadDipHistory();
+      if (tab === "challanhist") loadChallanHistory();
     }
 
     function toggleBox(id) {
@@ -457,6 +491,12 @@
       const [y, m] = ym.split("-");
       const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
       return `${months[parseInt(m, 10) - 1]}/${y}`;
+    }
+    function formatMonthLong(ym) {
+      if (!ym) return "-";
+      const [y, m] = ym.split("-");
+      const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      return `${months[parseInt(m, 10) - 1]} ${y}`;
     }
     function formatDisplayDate(d) {
       if (!d) return "";
@@ -838,6 +878,91 @@
           <td class="num">${Number(v.sale || 0).toFixed(2)}</td>
         </tr>`;
       });
+    }
+
+    // 10. Challan History / Print (PDF Format)
+    async function loadChallanHistory() {
+      const month = document.getElementById("chMonth").value;
+      const container = document.getElementById("chTablesContainer");
+      document.getElementById("chPrintMonthTitle").textContent = "Month " + formatMonthLong(month);
+      container.innerHTML = "<p>Loading...</p>";
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getChallanHistory&month=${encodeURIComponent(month)}`);
+        challanHistoryCache = await res.json();
+        renderChallanHistory();
+      } catch (e) {
+        container.innerHTML = "<p style='color:red;'>Load error.</p>";
+      }
+    }
+
+    function buildChallanTableHTML(title, rows) {
+      if (!rows.length) return "";
+      let tQty = 0, tEx = 0, tVat = 0, tGross = 0;
+      let trs = "";
+      rows.forEach(r => {
+        tQty += r.quantity;
+        tEx += r.exValue;
+        tVat += r.vatTax;
+        tGross += r.grossAmount;
+        trs += `<tr>
+          <td>${formatDisplayDate(r.date)}</td>
+          <td>${r.challanNo}</td>
+          <td class="num">${r.quantity.toFixed(0)}</td>
+          <td class="num">${r.exValue.toFixed(2)}</td>
+          <td class="num">${r.vatTax.toFixed(2)}</td>
+          <td class="num">${r.grossAmount.toFixed(2)}</td>
+        </tr>`;
+      });
+      return `
+        <h3 style="margin:14px 0 4px; color:#1a3c6e; font-size:15px;">${title}</h3>
+        <div class="table-wrap">
+          <table style="margin-top:4px; margin-bottom:10px;">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Challane No</th>
+                <th class="num">Quantity</th>
+                <th class="num">Ex. Value</th>
+                <th class="num">Vat tax</th>
+                <th class="num">Gross Amount</th>
+              </tr>
+            </thead>
+            <tbody>${trs}</tbody>
+            <tfoot>
+              <tr style="font-weight:bold; background:#eef2f7;">
+                <td colspan="2" style="text-align:right;">Total</td>
+                <td class="num">${tQty.toFixed(0)}</td>
+                <td class="num">${tEx.toFixed(2)}</td>
+                <td class="num">${tVat.toFixed(2)}</td>
+                <td class="num">${tGross.toFixed(2)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderChallanHistory() {
+      const filterFuel = document.getElementById("chFuel").value;
+      const container = document.getElementById("chTablesContainer");
+      const msRows = challanHistoryCache.filter(r => r.fuelType === "MS");
+      const hsdRows = challanHistoryCache.filter(r => r.fuelType === "HSD");
+      const xpRows = challanHistoryCache.filter(r => r.fuelType === "XP");
+
+      let html = "";
+      if (filterFuel === "ALL") {
+        html += buildChallanTableHTML("Petrol (MS)", msRows);
+        html += buildChallanTableHTML("Diesel (HSD)", hsdRows);
+        html += buildChallanTableHTML("Xtra Premium (XP)", xpRows);
+      } else if (filterFuel === "MS") {
+        html += buildChallanTableHTML("Petrol (MS)", msRows);
+      } else if (filterFuel === "HSD") {
+        html += buildChallanTableHTML("Diesel (HSD)", hsdRows);
+      } else if (filterFuel === "XP") {
+        html += buildChallanTableHTML("Xtra Premium (XP)", xpRows);
+      }
+
+      container.innerHTML = html || "<p style='color:red; text-align:center;'>Is month koi challan entry nahi hai.</p>";
     }
 
     // Existing Credit Bill functions
