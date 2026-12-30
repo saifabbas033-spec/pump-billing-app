@@ -6,252 +6,122 @@
   <title>M/S Madhupur Automobiles - Billing App</title>
   <link rel="manifest" href="manifest.json" />
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f4f6f9;
-      color: #222;
-      margin: 0;
-      padding: 16px;
+    body { font-family: Arial, sans-serif; background: #f4f6f9; color: #222; margin: 0; padding: 0; }
+    .topbar {
+      display: flex; align-items: center; gap: 12px;
+      background: #1a3c6e; color: #fff; padding: 12px 16px;
+      position: sticky; top: 0; z-index: 900; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     }
-    .container {
-      max-width: 900px;
-      margin: auto;
-      background: #fff;
-      padding: 20px;
-      border-radius: 10px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    .menu-btn { background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; padding: 2px 6px; line-height: 1; }
+    .topbar-title { font-size: 16px; font-weight: bold; }
+    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1000; }
+    .drawer-overlay.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; left: -270px; width: 260px; height: 100%;
+      background: #fff; z-index: 1001; transition: left 0.25s ease;
+      box-shadow: 2px 0 12px rgba(0,0,0,0.2); display: flex; flex-direction: column; overflow-y: auto;
     }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
+    .drawer.open { left: 0; }
+    .drawer-header {
+      background: #1a3c6e; color: #fff; padding: 18px 16px; font-weight: bold; font-size: 15px;
+      display: flex; justify-content: space-between; align-items: center;
     }
-    .tabs button {
-      padding: 10px 14px;
-      border: 1px solid #1a3c6e;
-      background: #fff;
-      color: #1a3c6e;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: bold;
+    .drawer-close { background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; }
+    .drawer button.nav-item {
+      text-align: left; padding: 14px 18px; border: none; border-bottom: 1px solid #eef2f7;
+      background: #fff; color: #222; font-size: 14px; font-weight: bold; cursor: pointer;
     }
-    .tabs button.active {
-      background: #1a3c6e;
-      color: #fff;
+    .drawer button.nav-item:hover, .drawer button.nav-item.active {
+      background: #eef4fc; color: #1a3c6e; border-left: 4px solid #1a3c6e;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: bold;
-      margin-bottom: 4px;
-    }
-    input, select {
-      width: 100%;
-      padding: 8px;
-      border: 1px solid #ccc;
-      border-radius: 5px;
-      box-sizing: border-box;
-    }
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 12px;
-      font-size: 14px;
-    }
-    th, td {
-      border: 1px solid #000;
-      padding: 8px;
-      text-align: left;
-    }
-    th {
-      background: #eef2f7;
-    }
-    .num {
-      text-align: right !important;
-      font-variant-numeric: tabular-nums;
-    }
-    .btn {
-      padding: 10px 16px;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: bold;
-      margin-right: 8px;
-      margin-top: 10px;
-    }
+    .container { max-width: 920px; margin: 14px auto; background: #fff; padding: 18px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+    input, select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+    input[readonly] { background: #f1f5f9; font-weight: bold; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13.5px; }
+    th, td { border: 1px solid #000; padding: 7px; text-align: left; }
+    th { background: #eef2f7; }
+    .num { text-align: right !important; font-variant-numeric: tabular-nums; }
+    .btn { padding: 10px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; margin-right: 8px; margin-top: 10px; }
     .btn-primary { background: #1a3c6e; color: #fff; }
     .btn-success { background: #1f7a3f; color: #fff; }
     .btn-secondary { background: #e0e4ea; color: #222; }
-    #printArea {
-      border: 2px solid #000;
-    }
-    .bill-header {
-      text-align: center;
-      border: none;
-      padding: 10px 14px;
-      margin-bottom: 0;
-      background: #ffeb3b;
-    }
-    .bill-title {
-      font-size: 15px;
-      font-weight: bold;
-      letter-spacing: 1px;
-      margin-bottom: 4px;
-    }
-    .pump-name {
-      font-size: 26px;
-      font-weight: bold;
-      margin: 4px 0;
-      color: #000;
-    }
-    .pump-sub {
-      font-size: 13px;
-      font-weight: bold;
-      margin: 3px 0;
-      color: #000;
-    }
-    .bill-meta-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 10px;
-      font-size: 14px;
-      font-weight: bold;
-      text-align: left;
-    }
-    .customer-banner {
-      font-size: 18px;
-      font-weight: bold;
-      text-align: center;
-      margin: 8px -14px -10px -14px;
-      padding: 6px 14px;
-      border-top: 1px solid #000;
-      background: #fff;
-    }
+    .summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 14px 0; }
+    .card { padding: 14px; border-radius: 8px; border: 1px solid #ddd; background: #f8fafc; }
+    .card-label { font-size: 12px; color: #555; font-weight: bold; }
+    .card-val { font-size: 19px; font-weight: bold; margin-top: 4px; }
+    .pos { color: #1f7a3f; }
+    .neg { color: #c62828; }
+    .sub-heading { font-size: 14px; font-weight: bold; color: #1a3c6e; margin: 12px 0 6px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+
+    #printArea { border: 2px solid #000; }
+    .bill-header { text-align: center; padding: 10px 14px; background: #ffeb3b; }
+    .bill-title { font-size: 15px; font-weight: bold; letter-spacing: 1px; margin-bottom: 4px; }
+    .pump-name { font-size: 26px; font-weight: bold; margin: 4px 0; color: #000; }
+    .pump-sub { font-size: 13px; font-weight: bold; margin: 3px 0; color: #000; }
+    .bill-meta-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 14px; font-weight: bold; text-align: left; }
+    .customer-banner { font-size: 18px; font-weight: bold; text-align: center; margin: 8px -14px -10px -14px; padding: 6px 14px; border-top: 1px solid #000; background: #fff; }
     @media (max-width: 600px) {
-      table {
-        font-size: 11px;
-      }
-      th, td {
-        padding: 4px;
-      }
-      .pump-name {
-        font-size: 20px;
-      }
+      .container { margin: 8px; padding: 14px; }
+      table { font-size: 11px; }
+      th, td { padding: 4px; }
+      .pump-name { font-size: 20px; }
     }
     @media print {
-      @page {
-        size: A4 portrait;
-        margin: 8mm;
-      }
-      * {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
+      @page { size: A4 portrait; margin: 8mm; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       .no-print { display: none !important; }
-      body {
-        background: #fff;
-        padding: 0;
-        margin: 0;
-      }
-      .container {
-        box-shadow: none;
-        padding: 0;
-        max-width: 100%;
-      }
+      body { background: #fff; padding: 0; margin: 0; }
+      .container { box-shadow: none; padding: 0; margin: 0; max-width: 100%; }
       .table-wrap { overflow: visible; }
-      .bill-header {
-        padding: 8px 12px;
-      }
-      .bill-title {
-        font-size: 14px;
-      }
-      .pump-name {
-        font-size: 24px;
-        margin: 2px 0;
-      }
-      .pump-sub {
-        font-size: 12px;
-        margin: 2px 0;
-      }
-      .bill-meta-bar {
-        margin-top: 6px;
-        font-size: 13px;
-      }
-      .customer-banner {
-        font-size: 16px;
-        padding: 4px 12px;
-        margin: 6px -12px -8px -12px;
-      }
-      table {
-        font-size: 11.5px;
-        margin-top: 0;
-      }
-      th, td {
-        padding: 3px 5px;
-        line-height: 1.2;
-      }
+      table { font-size: 11.5px; margin-top: 0; }
+      th, td { padding: 3px 5px; line-height: 1.2; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="tabs no-print">
-      <button id="tabEntry" class="active" onclick="showTab('entry')">1. Daily Entry</button>
-      <button id="tabBill" onclick="showTab('bill')">2. Monthly Bill / Print</button>
-      <button id="tabHistory" onclick="showTab('history')">3. Month Bills History</button>
-      <button id="tabRate" onclick="showTab('rate')">4. Update Rate</button>
-    </div>
+  <div class="topbar no-print">
+    <button class="menu-btn" onclick="openDrawer()" aria-label="Menu">&#9776;</button>
+    <div class="topbar-title" id="pageTitle">Credit Entry (BILLS)</div>
+  </div>
 
-    <!-- TAB 1: DAILY ENTRY -->
+  <div class="drawer-overlay no-print" id="drawerOverlay" onclick="closeDrawer()"></div>
+  <div class="drawer no-print" id="drawerMenu">
+    <div class="drawer-header">
+      <span>M/S Madhupur Automobiles</span>
+      <button class="drawer-close" onclick="closeDrawer()">&times;</button>
+    </div>
+    <button class="nav-item active" id="nav_entry" onclick="showTab('entry')">1. Credit Entry (BILLS)</button>
+    <button class="nav-item" id="nav_bill" onclick="showTab('bill')">2. Monthly Bill / Print</button>
+    <button class="nav-item" id="nav_history" onclick="showTab('history')">3. Month Bills History</button>
+    <button class="nav-item" id="nav_meter" onclick="showTab('meter')">4. Daily Entry (XP / MS / HSD)</button>
+    <button class="nav-item" id="nav_challan" onclick="showTab('challan')">5. Challan (Purchase Bill)</button>
+    <button class="nav-item" id="nav_lube" onclick="showTab('lube')">6. Lubricants (Purchase / Sale)</button>
+    <button class="nav-item" id="nav_pl" onclick="showTab('pl')">7. P&amp;L &amp; Tank Variation</button>
+    <button class="nav-item" id="nav_rate" onclick="showTab('rate')">8. Update Fuel Rate</button>
+  </div>
+
+  <div class="container">
+    <!-- 1. CREDIT ENTRY -->
     <div id="entrySection" class="no-print">
       <h2>Daily Fuel Entry (BILLS)</h2>
       <div class="grid">
-        <div>
-          <label>Date</label>
-          <input type="date" id="eDate" />
-        </div>
+        <div><label>Date</label><input type="date" id="eDate" /></div>
         <div>
           <label>Vehicle No</label>
-          <input type="text" id="eVehicle" list="vehicleListOptions" placeholder="Loading vehicles..." oninput="onVehicleSelect()" autocomplete="off" />
+          <input type="text" id="eVehicle" list="vehicleListOptions" placeholder="Loading..." oninput="onVehicleSelect()" autocomplete="off" />
           <datalist id="vehicleListOptions"></datalist>
         </div>
         <div>
           <label>Fuel Type</label>
-          <select id="eFuel" onchange="onFuelChange()">
-            <option value="DIESEL">DIESEL</option>
-            <option value="PETROL">PETROL</option>
-          </select>
+          <select id="eFuel" onchange="onFuelChange()"><option value="DIESEL">DIESEL</option><option value="PETROL">PETROL</option></select>
         </div>
-        <div>
-          <label>Liters</label>
-          <input type="number" step="0.01" id="eLiters" oninput="calcEntryAmt()" />
-        </div>
-        <div style="display:none;">
-          <label>Rate (₹)</label>
-          <input type="number" step="0.01" id="eRate" readonly />
-        </div>
-        <div>
-          <label>Amount (₹)</label>
-          <input type="number" step="0.01" id="eAmount" readonly />
-        </div>
-        <div>
-          <label>Customer</label>
-          <select id="eCustomer">
-            <option value="">Loading customers...</option>
-          </select>
-        </div>
+        <div><label>Liters</label><input type="number" step="0.01" id="eLiters" oninput="calcEntryAmt()" /></div>
+        <div style="display:none;"><label>Rate (₹)</label><input type="number" step="0.01" id="eRate" readonly /></div>
+        <div><label>Amount (₹)</label><input type="number" step="0.01" id="eAmount" readonly /></div>
+        <div><label>Customer</label><select id="eCustomer"><option value="">Loading...</option></select></div>
       </div>
       <button class="btn btn-primary" onclick="saveDailyEntry()">Save Entry</button>
       <span id="entryMsg" style="font-weight:bold;"></span>
@@ -260,49 +130,33 @@
         <button type="button" class="btn btn-secondary" style="margin:0;" onclick="toggleBox('custAddBox')">+ Naya Customer Add</button>
         <button type="button" class="btn btn-secondary" style="margin:0;" onclick="toggleBox('vehAddBox')">+ Naya Vehicle Add</button>
       </div>
-
       <div id="custAddBox" style="display:none; margin-top:10px; padding:12px; background:#f8fafc; border:1px solid #ddd; border-radius:8px; max-width:420px;">
         <label>Naya Customer Add Karein</label>
         <div style="display:flex; gap:8px;">
-          <input type="text" id="newCustomerName" placeholder="Customer ka naam likhein" />
-          <button class="btn btn-success" style="margin:0; white-space:nowrap;" onclick="addNewCustomer()">Save</button>
+          <input type="text" id="newCustomerName" placeholder="Customer ka naam" />
+          <button class="btn btn-success" style="margin:0;" onclick="addNewCustomer()">Save</button>
         </div>
         <span id="custMsg" style="font-size:13px; font-weight:bold;"></span>
       </div>
-
       <div id="vehAddBox" style="display:none; margin-top:10px; padding:12px; background:#f8fafc; border:1px solid #ddd; border-radius:8px; max-width:420px;">
-        <label>Naya Vehicle Add Karein (VEHICLE LIST)</label>
+        <label>Naya Vehicle Add Karein</label>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input type="text" id="newVehicleNo" placeholder="Vehicle No (jaise JH15E1234)" style="flex:2; min-width:140px;" />
-          <input type="number" step="0.01" id="newVehicleLiters" placeholder="Liters" style="flex:1; min-width:75px;" />
-          <select id="newVehicleFuel" style="flex:1; min-width:95px;">
-            <option value="DIESEL">DIESEL</option>
-            <option value="PETROL">PETROL</option>
-          </select>
-          <button class="btn btn-success" style="margin:0; white-space:nowrap;" onclick="addNewVehicle()">Save</button>
+          <input type="text" id="newVehicleNo" placeholder="Vehicle No" style="flex:2; min-width:130px;" />
+          <input type="number" step="0.01" id="newVehicleLiters" placeholder="Liters" style="flex:1; min-width:70px;" />
+          <select id="newVehicleFuel" style="flex:1; min-width:90px;"><option value="DIESEL">DIESEL</option><option value="PETROL">PETROL</option></select>
+          <button class="btn btn-success" style="margin:0;" onclick="addNewVehicle()">Save</button>
         </div>
         <span id="vehMsg" style="font-size:13px; font-weight:bold;"></span>
       </div>
     </div>
 
-    <!-- TAB 2: MONTHLY BILL GENERATOR & PRINT FORMAT -->
+    <!-- 2. MONTHLY BILL / PRINT -->
     <div id="billSection" style="display:none;">
       <div class="no-print" style="margin-bottom:14px; padding:12px; background:#f8fafc; border-radius:8px;">
         <div class="grid">
-          <div>
-            <label>Bill No</label>
-            <input type="text" id="bNo" placeholder="18" />
-          </div>
-          <div>
-            <label>Bill Month</label>
-            <input type="month" id="bMonth" onchange="fetchNextBillNo()" />
-          </div>
-          <div>
-            <label>Customer Name</label>
-            <select id="bCustomer" onchange="fetchNextBillNo()">
-              <option value="">-- Select Customer --</option>
-            </select>
-          </div>
+          <div><label>Bill No</label><input type="text" id="bNo" placeholder="18" /></div>
+          <div><label>Bill Month</label><input type="month" id="bMonth" onchange="fetchNextBillNo()" /></div>
+          <div><label>Customer Name</label><select id="bCustomer" onchange="fetchNextBillNo()"><option value="">-- Select Customer --</option></select></div>
         </div>
         <div id="savedBillsInfo" style="font-size:13px; font-weight:bold; color:#1a3c6e; margin-bottom:8px;"></div>
         <button class="btn btn-primary" onclick="fetchBillEntries()">Load Month Entries</button>
@@ -310,7 +164,6 @@
         <button class="btn btn-secondary" onclick="window.print()">Print / Save PDF</button>
         <span id="billMsg" style="font-weight:bold;"></span>
       </div>
-
       <div id="printArea">
         <div class="bill-header">
           <div class="bill-title">BILL</div>
@@ -318,117 +171,171 @@
           <div class="pump-sub">AUTHORISED DEALER : INDIAN OIL CORPORATION LIMITED</div>
           <div class="pump-sub">PATHALCHAPTI, PO - MADHUPUR (DEOGHAR)</div>
           <div class="pump-sub">TIN No. 20962607630</div>
-
           <div class="bill-meta-bar">
             <div>BILL NO. <span id="pBillNo">-</span></div>
             <div style="text-align:right;">DATE<br /><span id="pMonth">-</span></div>
           </div>
-
           <div class="customer-banner" id="pCustomer">-</div>
         </div>
-
         <div class="table-wrap">
           <table style="margin-top:0;">
             <thead>
               <tr>
-                <th style="width:6%;">No.</th>
-                <th style="width:14%;">DATE</th>
-                <th style="width:14%;">FUEL TYPE</th>
-                <th class="num" style="width:12%;">LITERS</th>
-                <th style="width:24%;">VEHICLE NO.</th>
-                <th class="num" style="width:13%;">RATE</th>
-                <th class="num" style="width:17%;">AMOUNT</th>
+                <th style="width:6%;">No.</th><th style="width:14%;">DATE</th><th style="width:14%;">FUEL TYPE</th>
+                <th class="num" style="width:12%;">LITERS</th><th style="width:24%;">VEHICLE NO.</th>
+                <th class="num" style="width:13%;">RATE</th><th class="num" style="width:17%;">AMOUNT</th>
               </tr>
             </thead>
             <tbody id="billTableBody"></tbody>
             <tbody style="font-weight:bold;">
-              <tr>
-                <td rowspan="5" style="border-bottom:1px solid #000;"></td>
-                <td colspan="2">TOTAL PETROL</td>
-                <td class="num" id="pTotalPetrol">0.00</td>
-                <td colspan="2">TOTAL AMOUNT</td>
-                <td class="num" id="pSubTotal">0.00</td>
-              </tr>
-              <tr>
-                <td colspan="2">TOTAL DIESEL</td>
-                <td class="num" id="pTotalDiesel">0.00</td>
-                <td colspan="2">ROUND OFF</td>
-                <td class="num" id="pRoundOff">0.00</td>
-              </tr>
-              <tr>
-                <td colspan="2">TOTAL LITERS</td>
-                <td class="num" id="pTotalLiters">0.00</td>
-                <td colspan="2">GRAND TOTAL</td>
-                <td class="num" id="pTotal">0.00</td>
-              </tr>
-              <tr>
-                <td colspan="2" style="white-space:nowrap;">Rupees in word:</td>
-                <td colspan="4" style="text-align:center;" id="pAmountWords">Zero Rupees Only</td>
-              </tr>
-              <tr>
-                <td colspan="6" style="text-align:center; padding-top:38px; padding-bottom:8px; font-size:15px;">
-                  SIGNATURE &amp; STAMP :
-                </td>
-              </tr>
+              <tr><td rowspan="5"></td><td colspan="2">TOTAL PETROL</td><td class="num" id="pTotalPetrol">0.00</td><td colspan="2">TOTAL AMOUNT</td><td class="num" id="pSubTotal">0.00</td></tr>
+              <tr><td colspan="2">TOTAL DIESEL</td><td class="num" id="pTotalDiesel">0.00</td><td colspan="2">ROUND OFF</td><td class="num" id="pRoundOff">0.00</td></tr>
+              <tr><td colspan="2">TOTAL LITERS</td><td class="num" id="pTotalLiters">0.00</td><td colspan="2">GRAND TOTAL</td><td class="num" id="pTotal">0.00</td></tr>
+              <tr><td colspan="2" style="white-space:nowrap;">Rupees in word:</td><td colspan="4" style="text-align:center;" id="pAmountWords">Zero Rupees Only</td></tr>
+              <tr><td colspan="6" style="text-align:center; padding-top:38px; padding-bottom:8px; font-size:15px;">SIGNATURE &amp; STAMP :</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- TAB 3: SAVED MONTH BILLS HISTORY -->
+    <!-- 3. MONTH BILLS HISTORY -->
     <div id="historySection" style="display:none;" class="no-print">
       <h2>Saved Month Bills History</h2>
       <div class="grid" style="max-width:600px;">
-        <div>
-          <label>Select Month</label>
-          <input type="month" id="hMonth" />
-        </div>
-        <div>
-          <label>Customer Name</label>
-          <select id="hCustomer">
-            <option value="">-- Select Customer --</option>
-          </select>
-        </div>
-        <div style="display:flex; align-items:flex-end;">
-          <button class="btn btn-primary" style="margin:0;" onclick="loadMonthHistory()">Show History</button>
-        </div>
+        <div><label>Select Month</label><input type="month" id="hMonth" /></div>
+        <div><label>Customer Name</label><select id="hCustomer"><option value="">-- Select Customer --</option></select></div>
+        <div style="display:flex; align-items:flex-end;"><button class="btn btn-primary" style="margin:0;" onclick="loadMonthHistory()">Show History</button></div>
       </div>
-      <span id="historyMsg" style="font-weight:bold; display:block; margin-top:6px;"></span>
-
       <table>
-        <thead>
-          <tr>
-            <th>Bill No</th>
-            <th>Bill Month</th>
-            <th>Customer</th>
-            <th class="num">Total Amount (₹)</th>
-            <th>Action</th>
-          </tr>
-        </thead>
+        <thead><tr><th>Bill No</th><th>Bill Month</th><th>Customer</th><th class="num">Total Amount (₹)</th><th>Action</th></tr></thead>
         <tbody id="historyBody"></tbody>
       </table>
     </div>
 
-    <!-- TAB 4: UPDATE FUEL RATES (DATE-WISE HISTORY) -->
+    <!-- 4. DAILY ENTRY (XP / MS / HSD) - APP CALCULATED -->
+    <div id="meterSection" style="display:none;" class="no-print">
+      <h2>Daily Entry (ENTRY XP / MS / HSD)</h2>
+      <div class="grid">
+        <div><label>Date</label><input type="date" id="mDate" /></div>
+        <div>
+          <label>Fuel Type</label>
+          <select id="mFuel" onchange="onMeterFuelChange()">
+            <option value="XP">XP (1 Meter)</option>
+            <option value="MS">MS (2 Meters)</option>
+            <option value="HSD">HSD (3 Meters)</option>
+          </select>
+        </div>
+        <div><label>Dip</label><input type="number" step="0.01" id="mDip" /></div>
+        <div><label>Volume (Stock)</label><input type="number" step="0.01" id="mVol" oninput="calcMeterAll()" /></div>
+        <div><label>Previous Volume</label><input type="number" step="0.01" id="mPrevVol" oninput="calcMeterAll()" /></div>
+        <div><label>Receiving (Challan)</label><input type="number" step="0.01" id="mRec" value="0" oninput="calcMeterAll()" /></div>
+      </div>
+
+      <div class="sub-heading">Meter Readings</div>
+      <div class="grid">
+        <div><label>Opening Meter 1</label><input type="number" step="0.01" id="mOM1" oninput="calcMeterAll()" /></div>
+        <div><label>Closing Meter 1</label><input type="number" step="0.01" id="mCM1" oninput="calcMeterAll()" /></div>
+        <div class="ms-hsd-only" style="display:none;"><label>Opening Meter 2</label><input type="number" step="0.01" id="mOM2" oninput="calcMeterAll()" /></div>
+        <div class="ms-hsd-only" style="display:none;"><label>Closing Meter 2</label><input type="number" step="0.01" id="mCM2" oninput="calcMeterAll()" /></div>
+        <div class="hsd-only" style="display:none;"><label>Opening Meter 3</label><input type="number" step="0.01" id="mOM3" oninput="calcMeterAll()" /></div>
+        <div class="hsd-only" style="display:none;"><label>Closing Meter 3</label><input type="number" step="0.01" id="mCM3" oninput="calcMeterAll()" /></div>
+      </div>
+
+      <div class="grid">
+        <div><label>Testing (Liters)</label><input type="number" step="0.01" id="mTest" value="0" oninput="calcMeterAll()" /></div>
+        <div><label>Rate (₹)</label><input type="number" step="0.01" id="mRate" oninput="calcMeterAll()" /></div>
+        <div><label>Prev Rate (₹)</label><input type="number" step="0.01" id="mPrevRate" oninput="calcMeterAll()" /></div>
+      </div>
+
+      <div class="sub-heading">Auto Calculated (App se)</div>
+      <div class="grid">
+        <div><label>Sale (Liters)</label><input type="text" id="mSale" readonly /></div>
+        <div><label>Cumulative Sale</label><input type="text" id="mCumSale" readonly /></div>
+        <div><label>Variation (+ / -)</label><input type="text" id="mVar" readonly /></div>
+        <div><label>Total Variation</label><input type="text" id="mTotVar" readonly /></div>
+        <div><label>Rate Difference</label><input type="text" id="mRateDiff" readonly /></div>
+        <div><label>Amount (₹)</label><input type="text" id="mAmt" readonly /></div>
+        <div><label>Total Amount</label><input type="text" id="mTotAmt" readonly /></div>
+        <div><label>P/L Amount</label><input type="text" id="mPL" readonly /></div>
+        <div><label>Total P/L Amount</label><input type="text" id="mTotPL" readonly /></div>
+      </div>
+
+      <button class="btn btn-primary" onclick="saveMeterEntry()">Save Entry</button>
+      <button class="btn btn-secondary" onclick="loadLastMeterState()">Reload Opening Readings</button>
+      <span id="meterMsg" style="font-weight:bold;"></span>
+    </div>
+
+    <!-- 5. CHALLAN (PURCHASE BILL) -->
+    <div id="challanSection" style="display:none;" class="no-print">
+      <h2>Challan Entry (CHALLAN)</h2>
+      <div class="grid">
+        <div><label>Date</label><input type="date" id="cDate" /></div>
+        <div>
+          <label>FUEL TYPE</label>
+          <select id="cFuel"><option value="XP">XP</option><option value="MS">MS</option><option value="HSD">HSD</option></select>
+        </div>
+        <div><label>Challane No</label><input type="text" id="cNo" placeholder="CH-001" /></div>
+        <div><label>Quantity (Liters)</label><input type="number" step="0.01" id="cQty" /></div>
+        <div><label>Ex. Value (₹)</label><input type="number" step="0.01" id="cExVal" oninput="calcChallanGross()" /></div>
+        <div><label>Vat tax (₹)</label><input type="number" step="0.01" id="cVat" oninput="calcChallanGross()" /></div>
+        <div><label>Gross Amount (₹)</label><input type="number" step="0.01" id="cGross" readonly /></div>
+      </div>
+      <button class="btn btn-primary" onclick="saveChallan()">Save Challan</button>
+      <span id="challanMsg" style="font-weight:bold;"></span>
+    </div>
+
+    <!-- 6. LUBRICATES -->
+    <div id="lubeSection" style="display:none;" class="no-print">
+      <h2>Lubricates Entry (LUBRICATES)</h2>
+      <div class="grid">
+        <div>
+          <label>Entry Type</label>
+          <select id="lType" onchange="onLubeTypeChange()">
+            <option value="SALE">SALE</option>
+            <option value="PURCHASE">PURCHASE</option>
+          </select>
+        </div>
+        <div><label>Date</label><input type="date" id="lDate" /></div>
+        <div><label>Item Name</label><input type="text" id="lName" placeholder="2T Oil / Engine Oil" /></div>
+        <div><label>Liters / Qty</label><input type="number" step="0.01" id="lLiters" oninput="calcLubeAmt()" /></div>
+        <div><label>Rate (₹)</label><input type="number" step="0.01" id="lRate" oninput="calcLubeAmt()" /></div>
+        <div><label>Amount (₹)</label><input type="number" step="0.01" id="lAmt" readonly /></div>
+        <div id="lProfitWrap"><label>Profit (₹)</label><input type="number" step="0.01" id="lProfit" value="0" /></div>
+      </div>
+      <button class="btn btn-primary" onclick="saveLubricant()">Save Lubricant Entry</button>
+      <span id="lubeMsg" style="font-weight:bold;"></span>
+    </div>
+
+    <!-- 7. P&L & TANK VARIATION SUMMARY -->
+    <div id="plSection" style="display:none;" class="no-print">
+      <h2>Profit / Loss &amp; Tank Variation Summary</h2>
+      <div class="grid" style="max-width:420px;">
+        <div><label>Select Month</label><input type="month" id="plMonth" /></div>
+        <div style="display:flex; align-items:flex-end;"><button class="btn btn-primary" style="margin:0;" onclick="loadPLSummary()">Load Summary</button></div>
+      </div>
+      <div class="summary-cards">
+        <div class="card"><div class="card-label">TOTAL SALE (XP+MS+HSD)</div><div class="card-val" id="plTotalSale">₹ 0.00</div></div>
+        <div class="card"><div class="card-label">TOTAL CHALLAN (GROSS)</div><div class="card-val" id="plTotalChallan">₹ 0.00</div></div>
+        <div class="card"><div class="card-label">FUEL P/L (SALE - CHALLAN)</div><div class="card-val" id="plNet">₹ 0.00</div></div>
+        <div class="card"><div class="card-label">LUBRICATES PROFIT</div><div class="card-val pos" id="plLube">₹ 0.00</div></div>
+      </div>
+      <h3>Daily Sale &amp; Tank Variation (+ / -)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>DATE</th><th>FUEL</th><th class="num">SALE (L)</th><th class="num">VARIATION (+ / -)</th><th class="num">AMOUNT (₹)</th></tr></thead>
+          <tbody id="plVarBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 8. UPDATE FUEL RATES -->
     <div id="rateSection" style="display:none;" class="no-print">
       <h2>Update Fuel Rates</h2>
       <div class="grid" style="max-width:600px;">
-        <div>
-          <label>Date</label>
-          <input type="date" id="uDate" />
-        </div>
-        <div>
-          <label>Fuel Type</label>
-          <select id="uFuel" onchange="fillCurrentRateToEdit()">
-            <option value="DIESEL">DIESEL</option>
-            <option value="PETROL">PETROL</option>
-          </select>
-        </div>
-        <div>
-          <label>New Rate (₹)</label>
-          <input type="number" step="0.01" id="uRate" placeholder="100.57" />
-        </div>
+        <div><label>Date</label><input type="date" id="uDate" /></div>
+        <div><label>Fuel Type</label><select id="uFuel" onchange="fillCurrentRateToEdit()"><option value="DIESEL">DIESEL</option><option value="PETROL">PETROL</option></select></div>
+        <div><label>New Rate (₹)</label><input type="number" step="0.01" id="uRate" placeholder="100.57" /></div>
       </div>
       <button class="btn btn-success" onclick="saveUpdatedRate()">Update Rate</button>
       <span id="rateMsg" style="font-weight:bold;"></span>
@@ -437,632 +344,383 @@
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzdEXa82vIEnLCTGS8moDzaHE2kDafk3Jm95rGGZRNqjR3cY0cWdo_SzjXPggeG-vI_/exec";
-
-    let vehicleDataList = [];
-    let fuelRates = {};
+    let vehicleDataList = [], fuelRates = {};
+    let meterState = { prevCumSale: 0, prevTotVar: 0, prevTotAmt: 0, prevTotPL: 0 };
 
     const today = new Date();
     const curDate = today.toISOString().split("T")[0];
     const curMonth = today.toISOString().slice(0, 7);
-    document.getElementById("eDate").value = curDate;
-    document.getElementById("uDate").value = curDate;
-    document.getElementById("bMonth").value = curMonth;
-    document.getElementById("hMonth").value = curMonth;
+    ["eDate", "uDate", "mDate", "cDate", "lDate"].forEach(id => document.getElementById(id).value = curDate);
+    ["bMonth", "hMonth", "plMonth"].forEach(id => document.getElementById(id).value = curMonth);
 
-    function formatMonthName(ym) {
-      if (!ym) return "-";
-      const [y, m] = ym.split("-");
-      const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-      return `${months[parseInt(m, 10) - 1]}/${y}`;
-    }
+    function openDrawer() { document.getElementById("drawerMenu").classList.add("open"); document.getElementById("drawerOverlay").classList.add("open"); }
+    function closeDrawer() { document.getElementById("drawerMenu").classList.remove("open"); document.getElementById("drawerOverlay").classList.remove("open"); }
 
-    function formatDisplayDate(d) {
-      if (!d) return "";
-      const parts = String(d).trim().split("-");
-      if (parts.length === 3 && parts[0].length === 4) {
-        return `${parts[2]}-${parts[1]}-${parts[0]}`; // 23-12-2026
-      }
-      return d;
-    }
-
-    function formatBillNo(n) {
-      const num = String(n || "").trim();
-      return /^\d+$/.test(num) ? num.padStart(2, "0") : num;
-    }
+    const TAB_META = {
+      entry: { sec: "entrySection", title: "Credit Entry (BILLS)" },
+      bill: { sec: "billSection", title: "Monthly Bill / Print" },
+      history: { sec: "historySection", title: "Month Bills History" },
+      meter: { sec: "meterSection", title: "Daily Entry (XP / MS / HSD)" },
+      challan: { sec: "challanSection", title: "Challan (Purchase Bill)" },
+      lube: { sec: "lubeSection", title: "Lubricates Entry" },
+      pl: { sec: "plSection", title: "P&L & Tank Variation" },
+      rate: { sec: "rateSection", title: "Update Fuel Rate" }
+    };
 
     function showTab(tab) {
-      document.getElementById("entrySection").style.display = tab === "entry" ? "block" : "none";
-      document.getElementById("billSection").style.display = tab === "bill" ? "block" : "none";
-      document.getElementById("historySection").style.display = tab === "history" ? "block" : "none";
-      document.getElementById("rateSection").style.display = tab === "rate" ? "block" : "none";
-      document.getElementById("tabEntry").classList.toggle("active", tab === "entry");
-      document.getElementById("tabBill").classList.toggle("active", tab === "bill");
-      document.getElementById("tabHistory").classList.toggle("active", tab === "history");
-      document.getElementById("tabRate").classList.toggle("active", tab === "rate");
+      Object.keys(TAB_META).forEach(k => {
+        document.getElementById(TAB_META[k].sec).style.display = k === tab ? "block" : "none";
+        document.getElementById("nav_" + k).classList.toggle("active", k === tab);
+      });
+      document.getElementById("pageTitle").textContent = TAB_META[tab].title;
+      closeDrawer();
       if (tab === "rate") fillCurrentRateToEdit();
+      if (tab === "meter") onMeterFuelChange();
+      if (tab === "pl") loadPLSummary();
     }
 
     function toggleBox(id) {
       const box = document.getElementById(id);
       box.style.display = box.style.display === "none" ? "block" : "none";
     }
-
-    // Converts an amount into Indian English words (Crore, Lakh, Thousand).
-    function amountInWords(amount) {
-      const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
-        "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen",
-        "Eighteen", "Nineteen"];
-      const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
-
-      function underThousand(n) {
-        let words = "";
-        if (n >= 100) {
-          words += ones[Math.floor(n / 100)] + " Hundred";
-          n %= 100;
-          if (n) words += " ";
-        }
-        if (n >= 20) {
-          words += tens[Math.floor(n / 10)];
-          if (n % 10) words += " " + ones[n % 10];
-        } else if (n > 0) {
-          words += ones[n];
-        }
-        return words;
-      }
-
-      let value = Number(amount);
-      if (!Number.isFinite(value) || value < 0) return "Invalid Amount";
-      value = Math.round((value + Number.EPSILON) * 100) / 100;
-
-      const rupees = Math.floor(value);
-      const paise = Math.round((value - rupees) * 100);
-      if (rupees === 0 && paise === 0) return "Zero Rupees Only";
-
-      let n = rupees;
-      const parts = [];
-      const crore = Math.floor(n / 10000000);
-      n %= 10000000;
-      const lakh = Math.floor(n / 100000);
-      n %= 100000;
-      const thousand = Math.floor(n / 1000);
-      n %= 1000;
-
-      if (crore) parts.push(underThousand(crore) + " Crore");
-      if (lakh) parts.push(underThousand(lakh) + " Lakh");
-      if (thousand) parts.push(underThousand(thousand) + " Thousand");
-      if (n) parts.push(underThousand(n));
-
-      let result = (parts.join(" ") || "Zero") + (rupees === 1 ? " Rupee" : " Rupees");
-      if (paise) result += " and " + underThousand(paise) + (paise === 1 ? " Paisa" : " Paise");
-      return result + " Only";
+    function formatMonthName(ym) {
+      if (!ym) return "-";
+      const [y, m] = ym.split("-");
+      const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      return `${months[parseInt(m, 10) - 1]}/${y}`;
     }
-
+    function formatDisplayDate(d) {
+      if (!d) return "";
+      const parts = String(d).trim().split("-");
+      return (parts.length === 3 && parts[0].length === 4) ? `${parts[2]}-${parts[1]}-${parts[0]}` : d;
+    }
+    function formatBillNo(n) {
+      const num = String(n || "").trim();
+      return /^\d+$/.test(num) ? num.padStart(2, "0") : num;
+    }
+    function amountInWords(amount) {
+      const ones = ["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"];
+      const tens = ["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+      function u(n) {
+        let w = "";
+        if (n >= 100) { w += ones[Math.floor(n / 100)] + " Hundred"; n %= 100; if (n) w += " "; }
+        if (n >= 20) { w += tens[Math.floor(n / 10)]; if (n % 10) w += " " + ones[n % 10]; }
+        else if (n > 0) w += ones[n];
+        return w;
+      }
+      let v = Math.round(((Number(amount) || 0) + Number.EPSILON) * 100) / 100;
+      const r = Math.floor(v), p = Math.round((v - r) * 100);
+      if (!r && !p) return "Zero Rupees Only";
+      let n = r, parts = [];
+      const cr = Math.floor(n / 10000000); n %= 10000000;
+      const lk = Math.floor(n / 100000); n %= 100000;
+      const th = Math.floor(n / 1000); n %= 1000;
+      if (cr) parts.push(u(cr) + " Crore");
+      if (lk) parts.push(u(lk) + " Lakh");
+      if (th) parts.push(u(th) + " Thousand");
+      if (n) parts.push(u(n));
+      let res = (parts.join(" ") || "Zero") + (r === 1 ? " Rupee" : " Rupees");
+      if (p) res += " and " + u(p) + (p === 1 ? " Paisa" : " Paise");
+      return res + " Only";
+    }
     function updateAmountWords() {
       const total = parseFloat(document.getElementById("pTotal").textContent.replace(/,/g, "")) || 0;
       document.getElementById("pAmountWords").textContent = amountInWords(total);
     }
 
-    function calcEntryAmt() {
-      const l = parseFloat(document.getElementById("eLiters").value) || 0;
-      const r = parseFloat(document.getElementById("eRate").value) || 0;
-      document.getElementById("eAmount").value = (l * r).toFixed(2);
+    // Meter Calculation (App-side)
+    function onMeterFuelChange() {
+      const fuel = document.getElementById("mFuel").value;
+      document.querySelectorAll(".ms-hsd-only").forEach(el => el.style.display = (fuel === "MS" || fuel === "HSD") ? "block" : "none");
+      document.querySelectorAll(".hsd-only").forEach(el => el.style.display = (fuel === "HSD") ? "block" : "none");
+      loadLastMeterState();
     }
 
+    async function loadLastMeterState() {
+      const fuel = document.getElementById("mFuel").value;
+      const msg = document.getElementById("meterMsg");
+      msg.textContent = "Loading opening readings..."; msg.style.color = "#1a3c6e";
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getLastMeterState&fuelType=${encodeURIComponent(fuel)}`);
+        const s = await res.json();
+        meterState = {
+          prevCumSale: s.prevCumSale || 0, prevTotVar: s.prevTotVar || 0,
+          prevTotAmt: s.prevTotAmt || 0, prevTotPL: s.prevTotPL || 0
+        };
+        document.getElementById("mPrevVol").value = s.prevVolume || 0;
+        document.getElementById("mOM1").value = s.om1 || 0;
+        document.getElementById("mOM2").value = s.om2 || 0;
+        document.getElementById("mOM3").value = s.om3 || 0;
+        document.getElementById("mPrevRate").value = s.prevRate || 0;
+        if (s.prevRate) document.getElementById("mRate").value = s.prevRate;
+        msg.textContent = "Ready!"; msg.style.color = "green";
+        calcMeterAll();
+      } catch (e) { msg.textContent = ""; }
+    }
+
+    function calcMeterAll() {
+      const fuel = document.getElementById("mFuel").value;
+      const vol = parseFloat(document.getElementById("mVol").value) || 0;
+      const prevVol = parseFloat(document.getElementById("mPrevVol").value) || 0;
+      const rec = parseFloat(document.getElementById("mRec").value) || 0;
+      const test = parseFloat(document.getElementById("mTest").value) || 0;
+      const rate = parseFloat(document.getElementById("mRate").value) || 0;
+      const prevRate = parseFloat(document.getElementById("mPrevRate").value) || rate;
+
+      const m1 = (parseFloat(document.getElementById("mCM1").value) || 0) - (parseFloat(document.getElementById("mOM1").value) || 0);
+      const m2 = (fuel === "MS" || fuel === "HSD") ? ((parseFloat(document.getElementById("mCM2").value) || 0) - (parseFloat(document.getElementById("mOM2").value) || 0)) : 0;
+      const m3 = (fuel === "HSD") ? ((parseFloat(document.getElementById("mCM3").value) || 0) - (parseFloat(document.getElementById("mOM3").value) || 0)) : 0;
+
+      const sale = Math.max(0, (m1 + m2 + m3) - test);
+      const cumSale = meterState.prevCumSale + sale;
+      const bookStock = prevVol + rec - sale;
+      const variation = vol > 0 ? (vol - bookStock) : 0;
+      const totVar = meterState.prevTotVar + variation;
+      const rateDiff = rate - prevRate;
+      const amount = sale * rate;
+      const totAmt = meterState.prevTotAmt + amount;
+      const plAmt = variation * rate;
+      const totPL = meterState.prevTotPL + plAmt;
+
+      document.getElementById("mSale").value = sale.toFixed(2);
+      document.getElementById("mCumSale").value = cumSale.toFixed(2);
+      const varEl = document.getElementById("mVar");
+      varEl.value = (variation >= 0 ? "+" : "") + variation.toFixed(2);
+      varEl.style.color = variation >= 0 ? "#1f7a3f" : "#c62828";
+      document.getElementById("mTotVar").value = (totVar >= 0 ? "+" : "") + totVar.toFixed(2);
+      document.getElementById("mRateDiff").value = rateDiff.toFixed(2);
+      document.getElementById("mAmt").value = amount.toFixed(2);
+      document.getElementById("mTotAmt").value = totAmt.toFixed(2);
+      document.getElementById("mPL").value = plAmt.toFixed(2);
+      document.getElementById("mTotPL").value = totPL.toFixed(2);
+    }
+
+    async function saveMeterEntry() {
+      const fuel = document.getElementById("mFuel").value;
+      const date = document.getElementById("mDate").value;
+      const msg = document.getElementById("meterMsg");
+      if (!date) { msg.textContent = "⚠️ Date select karein!"; msg.style.color = "red"; return; }
+      const payload = {
+        action: "addMeterEntry", date, fuelType: fuel,
+        dip: parseFloat(document.getElementById("mDip").value) || 0,
+        volume: parseFloat(document.getElementById("mVol").value) || 0,
+        receiving: parseFloat(document.getElementById("mRec").value) || 0,
+        cm1: parseFloat(document.getElementById("mCM1").value) || 0,
+        cm2: parseFloat(document.getElementById("mCM2").value) || 0,
+        cm3: parseFloat(document.getElementById("mCM3").value) || 0,
+        testing: parseFloat(document.getElementById("mTest").value) || 0,
+        sale: parseFloat(document.getElementById("mSale").value) || 0,
+        cumSale: parseFloat(document.getElementById("mCumSale").value) || 0,
+        variation: parseFloat(document.getElementById("mVar").value) || 0,
+        totalVariation: parseFloat(document.getElementById("mTotVar").value) || 0,
+        rate: parseFloat(document.getElementById("mRate").value) || 0,
+        rateDiff: parseFloat(document.getElementById("mRateDiff").value) || 0,
+        amount: parseFloat(document.getElementById("mAmt").value) || 0,
+        totalAmount: parseFloat(document.getElementById("mTotAmt").value) || 0,
+        plAmount: parseFloat(document.getElementById("mPL").value) || 0,
+        totalPlAmount: parseFloat(document.getElementById("mTotPL").value) || 0
+      };
+      msg.textContent = "Saving..."; msg.style.color = "#1a3c6e";
+      try {
+        await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(payload) });
+        msg.textContent = `Saved in ENTRY ${fuel}!`; msg.style.color = "green";
+        loadLastMeterState();
+      } catch (e) { msg.textContent = "Error saving."; msg.style.color = "red"; }
+    }
+
+    // Challan Calculation
+    function calcChallanGross() {
+      const ex = parseFloat(document.getElementById("cExVal").value) || 0;
+      const vat = parseFloat(document.getElementById("cVat").value) || 0;
+      document.getElementById("cGross").value = (ex + vat).toFixed(2);
+    }
+    async function saveChallan() {
+      const date = document.getElementById("cDate").value;
+      const fuelType = document.getElementById("cFuel").value;
+      const challanNo = document.getElementById("cNo").value.trim();
+      const quantity = parseFloat(document.getElementById("cQty").value) || 0;
+      const exValue = parseFloat(document.getElementById("cExVal").value) || 0;
+      const vatTax = parseFloat(document.getElementById("cVat").value) || 0;
+      const grossAmount = parseFloat(document.getElementById("cGross").value) || 0;
+      const msg = document.getElementById("challanMsg");
+      if (!date || !challanNo || quantity <= 0) { msg.textContent = "⚠️ Details bharein!"; msg.style.color = "red"; return; }
+      msg.textContent = "Saving..."; msg.style.color = "#1a3c6e";
+      try {
+        await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "addChallan", date, fuelType, challanNo, quantity, exValue, vatTax, grossAmount }) });
+        msg.textContent = "Saved in CHALLAN!"; msg.style.color = "green";
+        ["cNo", "cQty", "cExVal", "cVat", "cGross"].forEach(id => document.getElementById(id).value = "");
+      } catch (e) { msg.textContent = "Error saving."; msg.style.color = "red"; }
+    }
+
+    // Lubricants Calculation
+    function onLubeTypeChange() {
+      document.getElementById("lProfitWrap").style.display = document.getElementById("lType").value === "SALE" ? "block" : "none";
+    }
+    function calcLubeAmt() {
+      const l = parseFloat(document.getElementById("lLiters").value) || 0;
+      const r = parseFloat(document.getElementById("lRate").value) || 0;
+      document.getElementById("lAmt").value = (l * r).toFixed(2);
+    }
+    async function saveLubricant() {
+      const entryType = document.getElementById("lType").value;
+      const date = document.getElementById("lDate").value;
+      const name = document.getElementById("lName").value.trim();
+      const liters = parseFloat(document.getElementById("lLiters").value) || 0;
+      const rate = parseFloat(document.getElementById("lRate").value) || 0;
+      const amount = parseFloat(document.getElementById("lAmt").value) || 0;
+      const profit = parseFloat(document.getElementById("lProfit").value) || 0;
+      const msg = document.getElementById("lubeMsg");
+      if (!date || !name || liters <= 0) { msg.textContent = "⚠️ Details bharein!"; msg.style.color = "red"; return; }
+      msg.textContent = "Saving..."; msg.style.color = "#1a3c6e";
+      try {
+        await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "addLubricant", entryType, date, name, liters, rate, amount, profit }) });
+        msg.textContent = "Saved in LUBRICATES!"; msg.style.color = "green";
+        ["lName", "lLiters", "lRate", "lAmt"].forEach(id => document.getElementById(id).value = "");
+      } catch (e) { msg.textContent = "Error saving."; msg.style.color = "red"; }
+    }
+
+    async function loadPLSummary() {
+      const month = document.getElementById("plMonth").value;
+      const tbody = document.getElementById("plVarBody");
+      tbody.innerHTML = "<tr><td colspan='5'>Loading...</td></tr>";
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getPLSummary&month=${encodeURIComponent(month)}`);
+        const d = await res.json();
+        document.getElementById("plTotalSale").textContent = "₹ " + Number(d.totalSale).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById("plTotalChallan").textContent = "₹ " + Number(d.totalChallan).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById("plLube").textContent = "₹ " + Number(d.totalLubeProfit).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const pl = Number(d.profitLoss) || 0;
+        const netEl = document.getElementById("plNet");
+        netEl.textContent = (pl >= 0 ? "+ ₹ " : "- ₹ ") + Math.abs(pl).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        netEl.className = "card-val " + (pl >= 0 ? "pos" : "neg");
+        tbody.innerHTML = "";
+        if (!d.variations.length) { tbody.innerHTML = "<tr><td colspan='5'>Is month koi entry nahi hai.</td></tr>"; return; }
+        d.variations.forEach(v => {
+          const sign = v.variation >= 0 ? "+" : "";
+          tbody.innerHTML += `<tr><td>${formatDisplayDate(v.date)}</td><td>${v.fuelType}</td><td class="num">${v.sale.toFixed(2)}</td><td class="num ${v.variation >= 0 ? 'pos' : 'neg'}" style="font-weight:bold;">${sign}${v.variation.toFixed(2)}</td><td class="num">${v.amount.toFixed(2)}</td></tr>`;
+        });
+      } catch (e) { tbody.innerHTML = "<tr><td colspan='5'>Load error.</td></tr>"; }
+    }
+
+    // Existing Credit Bill functions
+    function calcEntryAmt() { document.getElementById("eAmount").value = ((parseFloat(document.getElementById("eLiters").value) || 0) * (parseFloat(document.getElementById("eRate").value) || 0)).toFixed(2); }
     async function loadVehicles() {
-      const dl = document.getElementById("vehicleListOptions");
-      const inp = document.getElementById("eVehicle");
       try {
         const res = await fetch(`${SCRIPT_URL}?action=getVehicles`);
         vehicleDataList = await res.json();
+        const dl = document.getElementById("vehicleListOptions");
         dl.innerHTML = "";
-        vehicleDataList.forEach(v => {
-          const opt = document.createElement("option");
-          opt.value = v.vehicleNo;
-          dl.appendChild(opt);
-        });
-        inp.placeholder = "Type ya select karein...";
-      } catch (e) {
-        inp.placeholder = "List load nahi hui";
-      }
+        vehicleDataList.forEach(v => { const o = document.createElement("option"); o.value = v.vehicleNo; dl.appendChild(o); });
+        document.getElementById("eVehicle").placeholder = "Type ya select karein...";
+      } catch (e) {}
     }
-
-    async function loadRates() {
-      try {
-        const res = await fetch(`${SCRIPT_URL}?action=getRates`);
-        fuelRates = await res.json();
-        onFuelChange();
-      } catch (e) {
-        console.error("Rates load error", e);
-      }
-    }
-
+    async function loadRates() { try { const r = await fetch(`${SCRIPT_URL}?action=getRates`); fuelRates = await r.json(); onFuelChange(); } catch (e) {} }
     async function loadCustomers() {
-      const eSel = document.getElementById("eCustomer");
-      const bSel = document.getElementById("bCustomer");
-      const hSel = document.getElementById("hCustomer");
       try {
-        const res = await fetch(`${SCRIPT_URL}?action=getCustomers`);
-        const list = await res.json();
-        eSel.innerHTML = '<option value="">-- Select Customer --</option>';
-        bSel.innerHTML = '<option value="">-- Select Customer --</option>';
-        hSel.innerHTML = '<option value="">-- Select Customer --</option>';
-        list.forEach(name => {
-          const opt1 = document.createElement("option");
-          opt1.value = name;
-          opt1.textContent = name;
-          eSel.appendChild(opt1);
-
-          const opt2 = document.createElement("option");
-          opt2.value = name;
-          opt2.textContent = name;
-          bSel.appendChild(opt2);
-
-          const opt3 = document.createElement("option");
-          opt3.value = name;
-          opt3.textContent = name;
-          hSel.appendChild(opt3);
+        const r = await fetch(`${SCRIPT_URL}?action=getCustomers`); const list = await r.json();
+        ["eCustomer", "bCustomer", "hCustomer"].forEach(id => {
+          const s = document.getElementById(id); s.innerHTML = '<option value="">-- Select Customer --</option>';
+          list.forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = n; s.appendChild(o); });
         });
-      } catch (e) {
-        eSel.innerHTML = '<option value="">List load nahi hui</option>';
-      }
+      } catch (e) {}
     }
-
-    async function fetchNextBillNo() {
-      const customer = document.getElementById("bCustomer").value.trim();
-      const month = document.getElementById("bMonth").value;
-      const bNoInput = document.getElementById("bNo");
-      const infoDiv = document.getElementById("savedBillsInfo");
-
-      if (!customer) {
-        bNoInput.value = "";
-        infoDiv.textContent = "";
-        return;
-      }
-
-      bNoInput.value = "...";
-      infoDiv.textContent = "Checking saved bills...";
-
-      try {
-        const res = await fetch(`${SCRIPT_URL}?action=getNextBillNo&customer=${encodeURIComponent(customer)}&month=${encodeURIComponent(month)}`);
-        const data = await res.json();
-        const nextFormatted = formatBillNo(data.nextBillNo);
-        bNoInput.value = nextFormatted;
-
-        if (data.savedBills && data.savedBills.length > 0) {
-          const savedFormatted = data.savedBills.map(b => formatBillNo(b));
-          infoDiv.textContent = `Saved bills (${formatMonthName(month)}): ${savedFormatted.join(", ")} | Next: ${nextFormatted}`;
-        } else {
-          infoDiv.textContent = `Is month koi bill save nahi hua hai | Next: ${nextFormatted}`;
-        }
-      } catch (e) {
-        bNoInput.value = "";
-        infoDiv.textContent = "";
-      }
-    }
-
-    async function addNewCustomer() {
-      const nameInput = document.getElementById("newCustomerName");
-      const customerName = nameInput.value.trim();
-      const msg = document.getElementById("custMsg");
-
-      if (!customerName) {
-        msg.textContent = "Naam likhein.";
-        return;
-      }
-
-      msg.textContent = "Adding...";
-      try {
-        await fetch(SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          body: JSON.stringify({ action: "addCustomer", customerName })
-        });
-        nameInput.value = "";
-        msg.textContent = "Customer add ho gaya!";
-        await loadCustomers();
-        document.getElementById("eCustomer").value = customerName;
-      } catch (e) {
-        msg.textContent = "Error: Add nahi hua.";
-      }
-    }
-
-    async function addNewVehicle() {
-      const vInput = document.getElementById("newVehicleNo");
-      const lInput = document.getElementById("newVehicleLiters");
-      const fSelect = document.getElementById("newVehicleFuel");
-      const msg = document.getElementById("vehMsg");
-
-      const vehicleNo = vInput.value.trim().toUpperCase();
-      const liters = parseFloat(lInput.value) || "";
-      const fuelType = fSelect.value;
-
-      if (!vehicleNo) {
-        msg.textContent = "Vehicle No likhein.";
-        return;
-      }
-
-      msg.textContent = "Adding...";
-      try {
-        await fetch(SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          body: JSON.stringify({ action: "addVehicle", vehicleNo, liters, fuelType })
-        });
-        vInput.value = "";
-        lInput.value = "";
-        msg.textContent = "Vehicle add ho gaya!";
-        await loadVehicles();
-        document.getElementById("eVehicle").value = vehicleNo;
-        onVehicleSelect();
-      } catch (e) {
-        msg.textContent = "Error: Add nahi hua.";
-      }
-    }
-
-    function onFuelChange() {
-      const f = document.getElementById("eFuel").value.toUpperCase();
-      if (fuelRates[f] !== undefined) {
-        document.getElementById("eRate").value = fuelRates[f];
-        calcEntryAmt();
-      }
-    }
-
-    function onVehicleSelect() {
-      const selected = document.getElementById("eVehicle").value;
-      const match = vehicleDataList.find(v => v.vehicleNo === selected);
-      if (match) {
-        document.getElementById("eLiters").value = match.liters;
-        if (match.fuelType) {
-          document.getElementById("eFuel").value = match.fuelType;
-        }
-        onFuelChange();
-      }
-    }
-
-    function fillCurrentRateToEdit() {
-      const f = document.getElementById("uFuel").value.toUpperCase();
-      document.getElementById("uRate").value = fuelRates[f] !== undefined ? fuelRates[f] : "";
-    }
-
+    function onFuelChange() { const f = document.getElementById("eFuel").value.toUpperCase(); if (fuelRates[f] !== undefined) { document.getElementById("eRate").value = fuelRates[f]; calcEntryAmt(); } }
+    function onVehicleSelect() { const m = vehicleDataList.find(v => v.vehicleNo === document.getElementById("eVehicle").value); if (m) { document.getElementById("eLiters").value = m.liters; if (m.fuelType) document.getElementById("eFuel").value = m.fuelType; onFuelChange(); } }
+    function fillCurrentRateToEdit() { const f = document.getElementById("uFuel").value.toUpperCase(); document.getElementById("uRate").value = fuelRates[f] !== undefined ? fuelRates[f] : ""; }
     async function saveUpdatedRate() {
-      const date = document.getElementById("uDate").value;
-      const fuelType = document.getElementById("uFuel").value;
-      const rate = parseFloat(document.getElementById("uRate").value) || 0;
-      const msg = document.getElementById("rateMsg");
-      msg.textContent = "Updating...";
-
-      try {
-        await fetch(SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          body: JSON.stringify({ action: "updateRate", date, fuelType, rate })
-        });
-        fuelRates[fuelType.toUpperCase()] = rate;
-        onFuelChange();
-        msg.textContent = "Rate history mein add ho gaya!";
-      } catch (e) {
-        msg.textContent = "Error updating rate.";
-      }
+      const date = document.getElementById("uDate").value, fuelType = document.getElementById("uFuel").value, rate = parseFloat(document.getElementById("uRate").value) || 0;
+      await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "updateRate", date, fuelType, rate }) });
+      fuelRates[fuelType.toUpperCase()] = rate; onFuelChange(); document.getElementById("rateMsg").textContent = "Updated!";
     }
-
+    async function addNewCustomer() {
+      const n = document.getElementById("newCustomerName").value.trim(); if (!n) return;
+      await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "addCustomer", customerName: n }) });
+      document.getElementById("newCustomerName").value = ""; document.getElementById("custMsg").textContent = "Added!";
+      await loadCustomers(); document.getElementById("eCustomer").value = n;
+    }
+    async function addNewVehicle() {
+      const v = document.getElementById("newVehicleNo").value.trim().toUpperCase(); if (!v) return;
+      await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "addVehicle", vehicleNo: v, liters: parseFloat(document.getElementById("newVehicleLiters").value) || "", fuelType: document.getElementById("newVehicleFuel").value }) });
+      document.getElementById("newVehicleNo").value = ""; document.getElementById("newVehicleLiters").value = ""; document.getElementById("vehMsg").textContent = "Added!";
+      await loadVehicles(); document.getElementById("eVehicle").value = v; onVehicleSelect();
+    }
+    async function fetchNextBillNo() {
+      const c = document.getElementById("bCustomer").value.trim(), m = document.getElementById("bMonth").value;
+      const b = document.getElementById("bNo"), info = document.getElementById("savedBillsInfo");
+      if (!c) { b.value = ""; info.textContent = ""; return; }
+      b.value = "..."; info.textContent = "Checking...";
+      const res = await fetch(`${SCRIPT_URL}?action=getNextBillNo&customer=${encodeURIComponent(c)}&month=${encodeURIComponent(m)}`);
+      const d = await res.json(); const nf = formatBillNo(d.nextBillNo); b.value = nf;
+      info.textContent = d.savedBills.length ? `Saved (${formatMonthName(m)}): ${d.savedBills.map(formatBillNo).join(", ")} | Next: ${nf}` : `Is month koi bill save nahi hua hai | Next: ${nf}`;
+    }
     async function saveDailyEntry() {
-      const dateInput = document.getElementById("eDate");
-      const vehicleSelect = document.getElementById("eVehicle");
-      const litersInput = document.getElementById("eLiters");
-      const amountInput = document.getElementById("eAmount");
-      const customerSelect = document.getElementById("eCustomer");
+      const d = document.getElementById("eDate").value.trim(), v = document.getElementById("eVehicle").value.trim();
+      const l = parseFloat(document.getElementById("eLiters").value) || 0, r = parseFloat(document.getElementById("eRate").value) || 0;
+      const a = parseFloat(document.getElementById("eAmount").value) || 0, c = document.getElementById("eCustomer").value.trim();
       const msg = document.getElementById("entryMsg");
-
-      const dateVal = dateInput.value.trim();
-      const vehicleNo = vehicleSelect.value.trim();
-      const liters = parseFloat(litersInput.value) || 0;
-      const rate = parseFloat(document.getElementById("eRate").value) || 0;
-      const amount = parseFloat(amountInput.value) || 0;
-      const customer = customerSelect.value.trim();
-
-      dateInput.style.border = "1px solid #ccc";
-      vehicleSelect.style.border = "1px solid #ccc";
-      litersInput.style.border = "1px solid #ccc";
-      amountInput.style.border = "1px solid #ccc";
-      customerSelect.style.border = "1px solid #ccc";
-
-      if (!dateVal) {
-        msg.textContent = "⚠️ Date select karein!";
-        msg.style.color = "red";
-        dateInput.style.border = "2px solid red";
-        dateInput.focus();
-        alert("Date select karein!");
-        return;
-      }
-
-      if (!vehicleNo) {
-        msg.textContent = "⚠️ Vehicle No not selected!";
-        msg.style.color = "red";
-        vehicleSelect.style.border = "2px solid red";
-        vehicleSelect.focus();
-        alert("Vehicle No not selected!");
-        return;
-      }
-
-      if (liters <= 0) {
-        msg.textContent = "⚠️ Liters dalein!";
-        msg.style.color = "red";
-        litersInput.style.border = "2px solid red";
-        litersInput.focus();
-        alert("Liters dalein!");
-        return;
-      }
-
-      if (amount <= 0) {
-        msg.textContent = "⚠️ Amount 0 nahi ho sakta!";
-        msg.style.color = "red";
-        amountInput.style.border = "2px solid red";
-        alert("Amount 0 nahi ho sakta!");
-        return;
-      }
-
-      if (!customer) {
-        msg.textContent = "⚠️ Customer not selected!";
-        msg.style.color = "red";
-        customerSelect.style.border = "2px solid red";
-        customerSelect.focus();
-        alert("Customer not selected!");
-        return;
-      }
-
-      const payload = {
-        action: "addEntry",
-        date: dateVal,
-        vehicleNo: vehicleNo,
-        fuelType: document.getElementById("eFuel").value,
-        liters: liters,
-        rate: rate,
-        amount: amount,
-        customer: customer
-      };
-
-      msg.textContent = "Checking & Saving...";
-      msg.style.color = "#1a3c6e";
-
-      try {
-        const res = await fetch(SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify(payload)
-        });
-        const result = await res.json();
-
-        if (result.status === "limit_reached") {
-          msg.textContent = "⚠️ " + result.message;
-          msg.style.color = "red";
-          alert(result.message);
-        } else {
-          msg.textContent = "Saved in BILLS!";
-          msg.style.color = "green";
-          vehicleSelect.value = "";
-          litersInput.value = "";
-          amountInput.value = "";
-        }
-      } catch (e) {
-        msg.textContent = "Error saving entry.";
-        msg.style.color = "red";
-      }
+      if (!d || !v || l <= 0 || a <= 0 || !c) { msg.textContent = "⚠️ Saari details bharein!"; msg.style.color = "red"; return; }
+      const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "addEntry", date: d, vehicleNo: v, fuelType: document.getElementById("eFuel").value, liters: l, rate: r, amount: a, customer: c }) });
+      const resJ = await res.json();
+      if (resJ.status === "limit_reached") { msg.textContent = "⚠️ " + resJ.message; msg.style.color = "red"; alert(resJ.message); }
+      else { msg.textContent = "Saved in BILLS!"; msg.style.color = "green"; document.getElementById("eVehicle").value = ""; document.getElementById("eLiters").value = ""; document.getElementById("eAmount").value = ""; }
     }
-
     async function fetchBillEntries() {
-      const month = document.getElementById("bMonth").value;
-      const customerSelect = document.getElementById("bCustomer");
-      const customer = customerSelect.value.trim();
-      const billNoInput = document.getElementById("bNo");
-      const billNo = billNoInput.value.trim();
-      const msg = document.getElementById("billMsg");
-
-      customerSelect.style.border = "1px solid #ccc";
-      billNoInput.style.border = "1px solid #ccc";
-      msg.textContent = "";
-
-      if (!customer) {
-        msg.textContent = "⚠️ Customer not selected!";
-        msg.style.color = "red";
-        customerSelect.style.border = "2px solid red";
-        customerSelect.focus();
-        alert("Customer not selected!");
-        return;
-      }
-
-      if (!billNo || billNo === "...") {
-        msg.textContent = "⚠️ Bill No load hone dein ya dalein!";
-        msg.style.color = "red";
-        billNoInput.style.border = "2px solid red";
-        billNoInput.focus();
-        alert("Bill No load hone dein ya dalein!");
-        return;
-      }
-
-      document.getElementById("pCustomer").textContent = customer.toUpperCase();
-      document.getElementById("pBillNo").textContent = formatBillNo(billNo);
-      document.getElementById("pMonth").textContent = formatMonthName(month);
-
-      const tbody = document.getElementById("billTableBody");
-      tbody.innerHTML = "<tr><td colspan='7'>Loading...</td></tr>";
-
-      try {
-        const res = await fetch(`${SCRIPT_URL}?action=getEntries&month=${encodeURIComponent(month)}&customer=${encodeURIComponent(customer)}&billNo=${encodeURIComponent(billNo)}`);
-        const data = await res.json();
-        tbody.innerHTML = "";
-        let total = 0;
-        let petrolLiters = 0;
-        let dieselLiters = 0;
-
-        if (!data.length) {
-          const warn = "Is Customer ka is Bill No par koi entry nahi hai!";
-          tbody.innerHTML = `<tr><td colspan='7' style='color:red; font-weight:bold; text-align:center;'>⚠️ ${warn}</td></tr>`;
-          msg.textContent = "⚠️ " + warn;
-          msg.style.color = "red";
-          document.getElementById("pTotalPetrol").textContent = "0.00";
-          document.getElementById("pTotalDiesel").textContent = "0.00";
-          document.getElementById("pTotalLiters").textContent = "0.00";
-          document.getElementById("pSubTotal").textContent = "0.00";
-          document.getElementById("pRoundOff").textContent = "0.00";
-          document.getElementById("pTotal").textContent = "0.00";
-          updateAmountWords();
-          alert(warn);
-          return;
-        }
-
-        data.forEach((r, idx) => {
-          const amt = parseFloat(r.amount) || 0;
-          total += amt;
-          const ltrs = parseFloat(r.liters) || 0;
-          if (String(r.fuelType || "").toUpperCase() === "PETROL") {
-            petrolLiters += ltrs;
-          } else {
-            dieselLiters += ltrs;
-          }
-          tbody.innerHTML += `
-            <tr>
-              <td>${idx + 1}</td>
-              <td>${formatDisplayDate(r.date)}</td>
-              <td>${r.fuelType}</td>
-              <td class="num">${Number(r.liters).toFixed(2)}</td>
-              <td>${r.vehicleNo}</td>
-              <td class="num">${Number(r.rate).toFixed(2)}</td>
-              <td class="num">${amt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-            </tr>
-          `;
-        });
-
-        const roundedTotal = Math.round(total);
-        const roundOff = roundedTotal - total;
-
-        document.getElementById("pTotalPetrol").textContent = petrolLiters.toFixed(2);
-        document.getElementById("pTotalDiesel").textContent = dieselLiters.toFixed(2);
-        document.getElementById("pTotalLiters").textContent = (petrolLiters + dieselLiters).toFixed(2);
-        document.getElementById("pSubTotal").textContent = total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        document.getElementById("pRoundOff").textContent = (roundOff >= 0 ? "+" : "") + roundOff.toFixed(2);
-        document.getElementById("pTotal").textContent = roundedTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        updateAmountWords();
-      } catch (e) {
-        tbody.innerHTML = "<tr><td colspan='7'>Data load error.</td></tr>";
-      }
+      const m = document.getElementById("bMonth").value, c = document.getElementById("bCustomer").value.trim(), bn = document.getElementById("bNo").value.trim();
+      if (!c || !bn || bn === "...") { alert("Customer aur Bill No check karein!"); return; }
+      document.getElementById("pCustomer").textContent = c.toUpperCase();
+      document.getElementById("pBillNo").textContent = formatBillNo(bn);
+      document.getElementById("pMonth").textContent = formatMonthName(m);
+      const tbody = document.getElementById("billTableBody"); tbody.innerHTML = "<tr><td colspan='7'>Loading...</td></tr>";
+      const res = await fetch(`${SCRIPT_URL}?action=getEntries&month=${encodeURIComponent(m)}&customer=${encodeURIComponent(c)}&billNo=${encodeURIComponent(bn)}`);
+      const data = await res.json(); tbody.innerHTML = "";
+      let total = 0, pL = 0, dL = 0;
+      if (!data.length) { tbody.innerHTML = "<tr><td colspan='7' style='color:red; text-align:center;'>⚠️ Koi entry nahi hai!</td></tr>"; updateAmountWords(); return; }
+      data.forEach((r, i) => {
+        const amt = parseFloat(r.amount) || 0; total += amt;
+        const ltrs = parseFloat(r.liters) || 0;
+        if (String(r.fuelType || "").toUpperCase() === "PETROL") pL += ltrs; else dL += ltrs;
+        tbody.innerHTML += `<tr><td>${i + 1}</td><td>${formatDisplayDate(r.date)}</td><td>${r.fuelType}</td><td class="num">${Number(r.liters).toFixed(2)}</td><td>${r.vehicleNo}</td><td class="num">${Number(r.rate).toFixed(2)}</td><td class="num">${amt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td></tr>`;
+      });
+      const rt = Math.round(total);
+      document.getElementById("pTotalPetrol").textContent = pL.toFixed(2);
+      document.getElementById("pTotalDiesel").textContent = dL.toFixed(2);
+      document.getElementById("pTotalLiters").textContent = (pL + dL).toFixed(2);
+      document.getElementById("pSubTotal").textContent = total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById("pRoundOff").textContent = ((rt - total) >= 0 ? "+" : "") + (rt - total).toFixed(2);
+      document.getElementById("pTotal").textContent = rt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      updateAmountWords();
     }
-
     async function saveMonthBill() {
-      const billNo = document.getElementById("bNo").value.trim();
-      const customer = document.getElementById("bCustomer").value.trim();
-      const totalVal = parseFloat(document.getElementById("pTotal").textContent.replace(/,/g, "")) || 0;
+      const bn = document.getElementById("bNo").value.trim(), c = document.getElementById("bCustomer").value.trim();
+      const tv = parseFloat(document.getElementById("pTotal").textContent.replace(/,/g, "")) || 0;
+      const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "saveMonthBill", billNo: bn, billMonth: document.getElementById("bMonth").value, customer: c, totalAmount: tv }) });
+      const r = await res.json();
       const msg = document.getElementById("billMsg");
-
-      if (!customer) {
-        msg.textContent = "⚠️ Pehle Customer select karein!";
-        msg.style.color = "red";
-        return;
-      }
-
-      if (!billNo || billNo === "...") {
-        msg.textContent = "⚠️ Pehle Bill No dalein!";
-        msg.style.color = "red";
-        return;
-      }
-
-      const payload = {
-        action: "saveMonthBill",
-        billNo: billNo,
-        billMonth: document.getElementById("bMonth").value,
-        customer: customer,
-        totalAmount: totalVal
-      };
-
-      msg.textContent = "Checking & Saving...";
-      msg.style.color = "#1a3c6e";
-
-      try {
-        const res = await fetch(SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify(payload)
-        });
-        const result = await res.json();
-
-        if (result.status === "duplicate") {
-          msg.textContent = "⚠️ " + result.message;
-          msg.style.color = "red";
-          alert(result.message);
-        } else {
-          msg.textContent = "Saved in MONTH BILLS!";
-          msg.style.color = "green";
-          fetchNextBillNo();
-        }
-      } catch (e) {
-        msg.textContent = "Error saving bill.";
-        msg.style.color = "red";
-      }
+      if (r.status === "duplicate") { msg.textContent = "⚠️ " + r.message; msg.style.color = "red"; alert(r.message); }
+      else { msg.textContent = "Saved!"; msg.style.color = "green"; fetchNextBillNo(); }
     }
-
     async function loadMonthHistory() {
-      const month = document.getElementById("hMonth").value;
-      const customerSelect = document.getElementById("hCustomer");
-      const customer = customerSelect.value.trim();
-      const msg = document.getElementById("historyMsg");
-      const tbody = document.getElementById("historyBody");
-
-      customerSelect.style.border = "1px solid #ccc";
-      msg.textContent = "";
-
-      if (!customer) {
-        msg.textContent = "⚠️ Customer not selected!";
-        msg.style.color = "red";
-        customerSelect.style.border = "2px solid red";
-        customerSelect.focus();
-        alert("Customer not selected!");
-        return;
-      }
-
-      tbody.innerHTML = "<tr><td colspan='5'>Loading...</td></tr>";
-
-      try {
-        const res = await fetch(`${SCRIPT_URL}?action=getMonthBills&month=${encodeURIComponent(month)}&customer=${encodeURIComponent(customer)}`);
-        const allData = await res.json();
-
-        const data = allData.filter(b => String(b.customer || "").trim().toLowerCase() === customer.toLowerCase());
-
-        tbody.innerHTML = "";
-        if (!data.length) {
-          tbody.innerHTML = "<tr><td colspan='5'>Is customer ka is month mein koi saved bill nahi hai.</td></tr>";
-          return;
-        }
-        window.savedBills = data;
-        data.forEach((b, i) => {
-          tbody.innerHTML += `
-            <tr>
-              <td>${formatBillNo(b.billNo)}</td>
-              <td>${b.billMonth}</td>
-              <td>${b.customer}</td>
-              <td class="num">${Number(b.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-              <td><button class="btn btn-secondary" style="margin:0; padding:6px 10px;" onclick="reopenBill(${i})">Open Bill</button></td>
-            </tr>
-          `;
-        });
-      } catch (e) {
-        tbody.innerHTML = "<tr><td colspan='5'>History load error.</td></tr>";
-      }
+      const m = document.getElementById("hMonth").value, c = document.getElementById("hCustomer").value.trim();
+      if (!c) { alert("Customer select karein!"); return; }
+      const tbody = document.getElementById("historyBody"); tbody.innerHTML = "<tr><td colspan='5'>Loading...</td></tr>";
+      const res = await fetch(`${SCRIPT_URL}?action=getMonthBills&month=${encodeURIComponent(m)}&customer=${encodeURIComponent(c)}`);
+      const data = await res.json(); tbody.innerHTML = "";
+      if (!data.length) { tbody.innerHTML = "<tr><td colspan='5'>Koi saved bill nahi hai.</td></tr>"; return; }
+      window.savedBills = data;
+      data.forEach((b, i) => {
+        tbody.innerHTML += `<tr><td>${formatBillNo(b.billNo)}</td><td>${b.billMonth}</td><td>${b.customer}</td><td class="num">${Number(b.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td><td><button class="btn btn-secondary" style="margin:0; padding:6px 10px;" onclick="reopenBill(${i})">Open</button></td></tr>`;
+      });
     }
-
     function reopenBill(i) {
       const b = window.savedBills[i];
       document.getElementById("bNo").value = formatBillNo(b.billNo);
       document.getElementById("bMonth").value = b.billMonth;
       document.getElementById("bCustomer").value = b.customer;
-      showTab("bill");
-      fetchBillEntries();
+      showTab("bill"); fetchBillEntries();
     }
 
-    loadVehicles();
-    loadRates();
-    loadCustomers();
+    loadVehicles(); loadRates(); loadCustomers();
   </script>
-  <script>
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js");
-    }
-  </script>
+  <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
 </body>
 </html>
