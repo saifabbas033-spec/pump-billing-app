@@ -226,7 +226,7 @@
             <option value="HSD">HSD (3 Meters)</option>
           </select>
         </div>
-        <div><label>Dip</label><input type="number" step="0.01" id="mDip" /></div>
+        <div><label>Dip</label><input type="number" step="0.01" id="mDip" oninput="calcDipVolume()" /></div>
         <div><label>Volume (Stock)</label><input type="number" step="0.01" id="mVol" oninput="calcMeterAll()" /></div>
         <div><label>Previous Volume</label><input type="number" step="0.01" id="mPrevVol" oninput="calcMeterAll()" /></div>
         <div><label>Receiving (Challan)</label><input type="number" step="0.01" id="mRec" value="0" oninput="calcMeterAll()" /></div>
@@ -426,6 +426,24 @@
     function updateAmountWords() {
       const total = parseFloat(document.getElementById("pTotal").textContent.replace(/,/g, "")) || 0;
       document.getElementById("pAmountWords").textContent = amountInWords(total);
+    }
+
+    // 20 KL Horizontal Tank (IS:2166-1963 | Dia: 210 cm, Length: 625 cm)
+    function calcDipVolume() {
+      const h = parseFloat(document.getElementById("mDip").value);
+      const volInput = document.getElementById("mVol");
+      if (isNaN(h) || h < 0) {
+        volInput.value = "";
+        calcMeterAll();
+        return;
+      }
+      const R = 105; // Radius = 210 / 2 cm
+      const L = 625; // Length = 625 cm
+      const dip = Math.min(h, 210);
+      const area = R * R * Math.acos((R - dip) / R) - (R - dip) * Math.sqrt(2 * R * dip - dip * dip);
+      const volume = (area * L) / 1000;
+      volInput.value = volume.toFixed(2);
+      calcMeterAll();
     }
 
     // Meter Calculation (App-side)
