@@ -279,6 +279,7 @@
         <div><label>Challane No</label><input type="text" id="cNo" placeholder="CH-001" /></div>
         <div><label>Quantity (Liters)</label><input type="number" step="0.01" id="cQty" /></div>
         <div><label>Ex. Value (₹)</label><input type="number" step="0.01" id="cExVal" oninput="calcChallanGross()" /></div>
+        <div><label>Cess (₹)</label><input type="number" step="0.01" id="cCess" value="0" oninput="calcChallanGross()" /></div>
         <div><label>Vat tax (₹)</label><input type="number" step="0.01" id="cVat" oninput="calcChallanGross()" /></div>
         <div><label>Gross Amount (₹)</label><input type="number" step="0.01" id="cGross" readonly /></div>
       </div>
@@ -615,18 +616,21 @@
       } catch (e) { msg.textContent = "Error saving."; msg.style.color = "red"; }
     }
 
-    // Challan Calculation
+    // Challan Calculation (with Cess)
     function calcChallanGross() {
       const ex = parseFloat(document.getElementById("cExVal").value) || 0;
+      const cess = parseFloat(document.getElementById("cCess").value) || 0;
       const vat = parseFloat(document.getElementById("cVat").value) || 0;
-      document.getElementById("cGross").value = (ex + vat).toFixed(2);
+      document.getElementById("cGross").value = (ex + cess + vat).toFixed(2);
     }
     async function saveChallan() {
       const date = document.getElementById("cDate").value;
       const fuelType = document.getElementById("cFuel").value;
       const challanNo = document.getElementById("cNo").value.trim();
       const quantity = parseFloat(document.getElementById("cQty").value) || 0;
-      const exValue = parseFloat(document.getElementById("cExVal").value) || 0;
+      const ex = parseFloat(document.getElementById("cExVal").value) || 0;
+      const cess = parseFloat(document.getElementById("cCess").value) || 0;
+      const exValue = ex + cess; // Sheet ke Ex. Value + Cess column mein Basic + Cess jayega
       const vatTax = parseFloat(document.getElementById("cVat").value) || 0;
       const grossAmount = parseFloat(document.getElementById("cGross").value) || 0;
       const msg = document.getElementById("challanMsg");
@@ -636,6 +640,7 @@
         await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "addChallan", date, fuelType, challanNo, quantity, exValue, vatTax, grossAmount }) });
         msg.textContent = "Saved in CHALLAN!"; msg.style.color = "green";
         ["cNo", "cQty", "cExVal", "cVat", "cGross"].forEach(id => document.getElementById(id).value = "");
+        document.getElementById("cCess").value = "0";
       } catch (e) { msg.textContent = "Error saving."; msg.style.color = "red"; }
     }
 
