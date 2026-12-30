@@ -101,6 +101,7 @@
     <button class="nav-item" id="nav_lube" onclick="showTab('lube')">6. Lubricants (Purchase / Sale)</button>
     <button class="nav-item" id="nav_pl" onclick="showTab('pl')">7. P&amp;L &amp; Tank Variation</button>
     <button class="nav-item" id="nav_rate" onclick="showTab('rate')">8. Update Fuel Rate</button>
+    <button class="nav-item" id="nav_diphist" onclick="showTab('diphist')">9. Dip / Volume / Sale History</button>
   </div>
 
   <div class="container">
@@ -340,18 +341,55 @@
       <button class="btn btn-success" onclick="saveUpdatedRate()">Update Rate</button>
       <span id="rateMsg" style="font-weight:bold;"></span>
     </div>
+
+    <!-- 9. DIP / VOLUME / SALE HISTORY (3 TANKS - NO VARIATION) -->
+    <div id="diphistSection" style="display:none;" class="no-print">
+      <h2>Dip / Volume / Sale History (XP / MS / HSD)</h2>
+      <div class="grid" style="max-width:600px;">
+        <div><label>Select Month</label><input type="month" id="dhMonth" /></div>
+        <div>
+          <label>Fuel Type</label>
+          <select id="dhFuel" onchange="renderDipHistoryTable()">
+            <option value="ALL">All (XP + MS + HSD)</option>
+            <option value="XP">XP</option>
+            <option value="MS">MS</option>
+            <option value="HSD">HSD</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:flex-end;"><button class="btn btn-primary" style="margin:0;" onclick="loadDipHistory()">Show History</button></div>
+      </div>
+      <div class="summary-cards">
+        <div class="card"><div class="card-label">XP TOTAL SALE</div><div class="card-val" id="dhXpSale">0.00 L</div></div>
+        <div class="card"><div class="card-label">MS TOTAL SALE</div><div class="card-val" id="dhMsSale">0.00 L</div></div>
+        <div class="card"><div class="card-label">HSD TOTAL SALE</div><div class="card-val" id="dhHsdSale">0.00 L</div></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>DATE</th>
+              <th>FUEL</th>
+              <th class="num">DIP (cm)</th>
+              <th class="num">VOLUME (L)</th>
+              <th class="num">SALE (L)</th>
+            </tr>
+          </thead>
+          <tbody id="dhBody"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzdEXa82vIEnLCTGS8moDzaHE2kDafk3Jm95rGGZRNqjR3cY0cWdo_SzjXPggeG-vI_/exec";
-    let vehicleDataList = [], fuelRates = {};
+    let vehicleDataList = [], fuelRates = {}, dipHistoryCache = [];
     let meterState = { prevCumSale: 0, prevTotVar: 0, prevTotAmt: 0, prevTotPL: 0 };
 
     const today = new Date();
     const curDate = today.toISOString().split("T")[0];
     const curMonth = today.toISOString().slice(0, 7);
     ["eDate", "uDate", "mDate", "cDate", "lDate"].forEach(id => document.getElementById(id).value = curDate);
-    ["bMonth", "hMonth", "plMonth"].forEach(id => document.getElementById(id).value = curMonth);
+    ["bMonth", "hMonth", "plMonth", "dhMonth"].forEach(id => document.getElementById(id).value = curMonth);
 
     function openDrawer() { document.getElementById("drawerMenu").classList.add("open"); document.getElementById("drawerOverlay").classList.add("open"); }
     function closeDrawer() { document.getElementById("drawerMenu").classList.remove("open"); document.getElementById("drawerOverlay").classList.remove("open"); }
@@ -364,7 +402,8 @@
       challan: { sec: "challanSection", title: "Challan (Purchase Bill)" },
       lube: { sec: "lubeSection", title: "Lubricates Entry" },
       pl: { sec: "plSection", title: "P&L & Tank Variation" },
-      rate: { sec: "rateSection", title: "Update Fuel Rate" }
+      rate: { sec: "rateSection", title: "Update Fuel Rate" },
+      diphist: { sec: "diphistSection", title: "Dip / Volume / Sale History" }
     };
 
     function showTab(tab) {
@@ -377,6 +416,7 @@
       if (tab === "rate") fillCurrentRateToEdit();
       if (tab === "meter") onMeterFuelChange();
       if (tab === "pl") loadPLSummary();
+      if (tab === "diphist") loadDipHistory();
     }
 
     function toggleBox(id) {
@@ -647,6 +687,50 @@
           tbody.innerHTML += `<tr><td>${formatDisplayDate(v.date)}</td><td>${v.fuelType}</td><td class="num">${v.sale.toFixed(2)}</td><td class="num ${v.variation >= 0 ? 'pos' : 'neg'}" style="font-weight:bold;">${sign}${v.variation.toFixed(2)}</td><td class="num">${v.amount.toFixed(2)}</td></tr>`;
         });
       } catch (e) { tbody.innerHTML = "<tr><td colspan='5'>Load error.</td></tr>"; }
+    }
+
+    // 9. Dip / Volume / Sale History (XP / MS / HSD - No Variation)
+    async function loadDipHistory() {
+      const month = document.getElementById("dhMonth").value;
+      const tbody = document.getElementById("dhBody");
+      tbody.innerHTML = "<tr><td colspan='5'>Loading...</td></tr>";
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getPLSummary&month=${encodeURIComponent(month)}`);
+        const d = await res.json();
+        dipHistoryCache = d.variations || [];
+        renderDipHistoryTable();
+      } catch (e) { tbody.innerHTML = "<tr><td colspan='5'>Load error.</td></tr>"; }
+    }
+
+    function renderDipHistoryTable() {
+      const filterFuel = document.getElementById("dhFuel").value;
+      const tbody = document.getElementById("dhBody");
+      let xpSale = 0, msSale = 0, hsdSale = 0;
+
+      dipHistoryCache.forEach(v => {
+        if (v.fuelType === "XP") xpSale += v.sale;
+        else if (v.fuelType === "MS") msSale += v.sale;
+        else if (v.fuelType === "HSD") hsdSale += v.sale;
+      });
+      document.getElementById("dhXpSale").textContent = xpSale.toFixed(2) + " L";
+      document.getElementById("dhMsSale").textContent = msSale.toFixed(2) + " L";
+      document.getElementById("dhHsdSale").textContent = hsdSale.toFixed(2) + " L";
+
+      const list = filterFuel === "ALL" ? dipHistoryCache : dipHistoryCache.filter(v => v.fuelType === filterFuel);
+      tbody.innerHTML = "";
+      if (!list.length) {
+        tbody.innerHTML = "<tr><td colspan='5'>Is month koi entry nahi hai.</td></tr>";
+        return;
+      }
+      list.forEach(v => {
+        tbody.innerHTML += `<tr>
+          <td>${formatDisplayDate(v.date)}</td>
+          <td><b>${v.fuelType}</b></td>
+          <td class="num">${Number(v.dip || 0).toFixed(2)}</td>
+          <td class="num">${Number(v.volume || 0).toFixed(2)}</td>
+          <td class="num">${Number(v.sale || 0).toFixed(2)}</td>
+        </tr>`;
+      });
     }
 
     // Existing Credit Bill functions
