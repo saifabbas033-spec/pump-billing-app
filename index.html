@@ -285,9 +285,9 @@
           <label>Quantity (Liters)</label>
           <select id="cQty" onchange="applyChallanPreset()"></select>
         </div>
-        <div><label>Ex. Value (₹)</label><input type="number" step="0.01" id="cExVal" oninput="calcChallanGross()" /></div>
-        <div><label>Cess (₹)</label><input type="number" step="0.01" id="cCess" value="0" oninput="calcChallanGross()" /></div>
-        <div><label>Vat tax (₹)</label><input type="number" step="0.01" id="cVat" oninput="calcChallanGross()" /></div>
+        <div><label>Ex. Value (₹)</label><input type="number" step="0.01" id="cExVal" readonly /></div>
+        <div><label>Cess (₹)</label><input type="number" step="0.01" id="cCess" value="0" readonly /></div>
+        <div><label>Vat tax (₹)</label><input type="number" step="0.01" id="cVat" readonly /></div>
         <div><label>Gross Amount (₹)</label><input type="number" step="0.01" id="cGross" readonly /></div>
       </div>
       <button class="btn btn-primary" onclick="saveChallan()">Save Challan</button>
