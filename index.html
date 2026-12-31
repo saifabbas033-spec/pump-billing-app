@@ -515,8 +515,8 @@
               <tr>
                 <th rowspan="2" style="text-align:center;">Date</th>
                 <th colspan="3" style="text-align:center; background:#eef2f7;">Petrol (MS)</th>
-                <th colspan="3" style="text-align:center; background:#eef2f7;">Xtra Premium (XP95)</th>
                 <th colspan="3" style="text-align:center; background:#eef2f7;">Diesel (HSD)</th>
+                <th colspan="3" style="text-align:center; background:#eef2f7;">Xtra Premium (XP95)</th>
                 <th colspan="2" style="text-align:center; background:#eef2f7;">Lubricants</th>
               </tr>
               <tr>
@@ -533,16 +533,13 @@
       </div>
     </div>
 
-    <!-- 12. MONTH-WISE ACTUAL SALE HISTORY / PRINT -->
+    <!-- 12. MONTH-WISE ACTUAL SALE (SINGLE MONTH SELECT) -->
     <div id="monthsaleSection" style="display:none;">
       <div class="no-print" style="margin-bottom:14px; padding:12px; background:#f8fafc; border-radius:8px;">
         <div class="grid" style="max-width:460px;">
           <div>
-            <label>Period</label>
-            <select id="mwFy" onchange="loadMonthWiseActualSale()">
-              <option value="2026-27">April 2026 to March 2027</option>
-              <option value="ALL">All Months</option>
-            </select>
+            <label>Select Month</label>
+            <input type="month" id="mwMonth" onchange="loadMonthWiseActualSale()" />
           </div>
           <div style="display:flex; align-items:flex-end;">
             <button class="btn btn-primary" style="margin:0;" onclick="loadMonthWiseActualSale()">Show History</button>
@@ -552,15 +549,15 @@
       </div>
 
       <div id="monthSalePrintArea" style="padding:8px; background:#fff;">
-        <div style="font-size:16px; font-weight:bold; margin-bottom:6px;" id="mwTitle">Sale April 2026 to March 2027</div>
+        <div style="font-size:16px; font-weight:bold; margin-bottom:6px;" id="mwTitle">-</div>
         <div class="table-wrap">
           <table style="font-size:11px; margin-top:0;">
             <thead>
               <tr>
-                <th rowspan="2" style="text-align:center;">Month</th>
+                <th rowspan="2" style="text-align:center;">Date</th>
                 <th colspan="3" style="text-align:center; background:#eef2f7;">Petrol (MS)</th>
-                <th colspan="3" style="text-align:center; background:#eef2f7;">Xtra Premium (XP95)</th>
                 <th colspan="3" style="text-align:center; background:#eef2f7;">Diesel (HSD)</th>
+                <th colspan="3" style="text-align:center; background:#eef2f7;">Xtra Premium (XP95)</th>
                 <th colspan="2" style="text-align:center; background:#eef2f7;">Lubricants</th>
               </tr>
               <tr>
@@ -587,7 +584,7 @@
     const curDate = today.toISOString().split("T")[0];
     const curMonth = today.toISOString().slice(0, 7);
     ["eDate", "uDate", "mDate", "cDate", "lDate"].forEach(id => document.getElementById(id).value = curDate);
-    ["bMonth", "hMonth", "plMonth", "dhMonth", "chMonth", "tsMonth"].forEach(id => document.getElementById(id).value = curMonth);
+    ["bMonth", "hMonth", "plMonth", "dhMonth", "chMonth", "tsMonth", "mwMonth"].forEach(id => document.getElementById(id).value = curMonth);
 
     function openDrawer() { document.getElementById("drawerMenu").classList.add("open"); document.getElementById("drawerOverlay").classList.add("open"); }
     function closeDrawer() { document.getElementById("drawerMenu").classList.remove("open"); document.getElementById("drawerOverlay").classList.remove("open"); }
@@ -1326,23 +1323,23 @@
           tbody.innerHTML = "<tr><td colspan='12' style='color:red; text-align:center;'>Is month ACTUAL SALE mein koi entry nahi hai.</td></tr>";
           return;
         }
-        let tMsL = 0, tMsA = 0, tXpL = 0, tXpA = 0, tHsdL = 0, tHsdA = 0, tLubL = 0, tLubA = 0;
+        let tMsL = 0, tMsA = 0, tHsdL = 0, tHsdA = 0, tXpL = 0, tXpA = 0, tLubL = 0, tLubA = 0;
         rows.forEach(r => {
           tMsL += r.msLiter; tMsA += r.msAmt;
-          tXpL += r.xpLiter; tXpA += r.xpAmt;
           tHsdL += r.hsdLiter; tHsdA += r.hsdAmt;
+          tXpL += r.xpLiter; tXpA += r.xpAmt;
           tLubL += r.lubeLiter; tLubA += r.lubeAmt;
           tbody.innerHTML += `<tr>
             <td style="white-space:nowrap;">${formatDisplayDate(r.date)}</td>
             <td class="num">${r.msLiter ? r.msLiter.toFixed(0) : ""}</td>
             <td class="num">${r.msRate ? r.msRate.toFixed(2) : ""}</td>
             <td class="num">${r.msAmt ? r.msAmt.toFixed(2) : ""}</td>
-            <td class="num">${r.xpLiter ? r.xpLiter.toFixed(0) : ""}</td>
-            <td class="num">${r.xpRate ? r.xpRate.toFixed(2) : ""}</td>
-            <td class="num">${r.xpAmt ? r.xpAmt.toFixed(2) : ""}</td>
             <td class="num">${r.hsdLiter ? r.hsdLiter.toFixed(0) : ""}</td>
             <td class="num">${r.hsdRate ? r.hsdRate.toFixed(2) : ""}</td>
             <td class="num">${r.hsdAmt ? r.hsdAmt.toFixed(2) : ""}</td>
+            <td class="num">${r.xpLiter ? r.xpLiter.toFixed(0) : ""}</td>
+            <td class="num">${r.xpRate ? r.xpRate.toFixed(2) : ""}</td>
+            <td class="num">${r.xpAmt ? r.xpAmt.toFixed(2) : ""}</td>
             <td class="num">${r.lubeLiter ? r.lubeLiter.toFixed(3) : ""}</td>
             <td class="num">${r.lubeAmt ? r.lubeAmt.toFixed(2) : ""}</td>
           </tr>`;
@@ -1350,8 +1347,8 @@
         tfoot.innerHTML = `<tr style="font-weight:bold; background:#eef2f7;">
           <td>Total</td>
           <td class="num">${tMsL.toFixed(0)}</td><td></td><td class="num">${tMsA.toFixed(2)}</td>
-          <td class="num">${tXpL.toFixed(0)}</td><td></td><td class="num">${tXpA.toFixed(2)}</td>
           <td class="num">${tHsdL.toFixed(0)}</td><td></td><td class="num">${tHsdA.toFixed(2)}</td>
+          <td class="num">${tXpL.toFixed(0)}</td><td></td><td class="num">${tXpA.toFixed(2)}</td>
           <td class="num">${tLubL.toFixed(3)}</td><td class="num">${tLubA.toFixed(2)}</td>
         </tr>`;
       } catch (e) {
@@ -1360,39 +1357,37 @@
     }
 
     async function loadMonthWiseActualSale() {
-      const fy = document.getElementById("mwFy").value;
+      const month = document.getElementById("mwMonth").value;
       const tbody = document.getElementById("mwTableBody");
       const tfoot = document.getElementById("mwTableFoot");
-      document.getElementById("mwTitle").textContent = fy === "2026-27"
-        ? "Sale April 2026 to March 2027 (Actual Sale + Lubricants)"
-        : "Month-wise Actual Sale + Lubricants";
+      document.getElementById("mwTitle").textContent = formatMonthShort(month);
       tbody.innerHTML = "<tr><td colspan='12'>Loading...</td></tr>";
       tfoot.innerHTML = "";
       try {
-        const res = await fetch(`${SCRIPT_URL}?action=getMonthWiseActualSale&fy=${encodeURIComponent(fy)}`);
+        const res = await fetch(`${SCRIPT_URL}?action=getTotalSaleHistory&month=${encodeURIComponent(month)}`);
         const rows = await res.json();
         tbody.innerHTML = "";
         if (!rows.length) {
-          tbody.innerHTML = "<tr><td colspan='12' style='color:red; text-align:center;'>Is period mein ACTUAL SALE ya LUBRICATES ki koi entry nahi hai.</td></tr>";
+          tbody.innerHTML = "<tr><td colspan='12' style='color:red; text-align:center;'>Is month ACTUAL SALE ya LUBRICATES mein koi entry nahi hai.</td></tr>";
           return;
         }
-        let tMsL = 0, tMsA = 0, tXpL = 0, tXpA = 0, tHsdL = 0, tHsdA = 0, tLubL = 0, tLubA = 0;
+        let tMsL = 0, tMsA = 0, tHsdL = 0, tHsdA = 0, tXpL = 0, tXpA = 0, tLubL = 0, tLubA = 0;
         rows.forEach(r => {
           tMsL += r.msLiter; tMsA += r.msAmt;
-          tXpL += r.xpLiter; tXpA += r.xpAmt;
           tHsdL += r.hsdLiter; tHsdA += r.hsdAmt;
+          tXpL += r.xpLiter; tXpA += r.xpAmt;
           tLubL += r.lubeLiter; tLubA += r.lubeAmt;
           tbody.innerHTML += `<tr>
-            <td style="white-space:nowrap;"><b>${formatMonthShort(r.month)}</b></td>
+            <td style="white-space:nowrap;">${formatDisplayDate(r.date)}</td>
             <td class="num">${r.msLiter ? r.msLiter.toFixed(0) : ""}</td>
             <td class="num">${r.msRate ? r.msRate.toFixed(2) : ""}</td>
             <td class="num">${r.msAmt ? r.msAmt.toFixed(2) : ""}</td>
-            <td class="num">${r.xpLiter ? r.xpLiter.toFixed(0) : ""}</td>
-            <td class="num">${r.xpRate ? r.xpRate.toFixed(2) : ""}</td>
-            <td class="num">${r.xpAmt ? r.xpAmt.toFixed(2) : ""}</td>
             <td class="num">${r.hsdLiter ? r.hsdLiter.toFixed(0) : ""}</td>
             <td class="num">${r.hsdRate ? r.hsdRate.toFixed(2) : ""}</td>
             <td class="num">${r.hsdAmt ? r.hsdAmt.toFixed(2) : ""}</td>
+            <td class="num">${r.xpLiter ? r.xpLiter.toFixed(0) : ""}</td>
+            <td class="num">${r.xpRate ? r.xpRate.toFixed(2) : ""}</td>
+            <td class="num">${r.xpAmt ? r.xpAmt.toFixed(2) : ""}</td>
             <td class="num">${r.lubeLiter ? r.lubeLiter.toFixed(3) : ""}</td>
             <td class="num">${r.lubeAmt ? r.lubeAmt.toFixed(2) : ""}</td>
           </tr>`;
@@ -1400,8 +1395,8 @@
         tfoot.innerHTML = `<tr style="font-weight:bold; background:#eef2f7;">
           <td>Total</td>
           <td class="num">${tMsL.toFixed(0)}</td><td></td><td class="num">${tMsA.toFixed(2)}</td>
-          <td class="num">${tXpL.toFixed(0)}</td><td></td><td class="num">${tXpA.toFixed(2)}</td>
           <td class="num">${tHsdL.toFixed(0)}</td><td></td><td class="num">${tHsdA.toFixed(2)}</td>
+          <td class="num">${tXpL.toFixed(0)}</td><td></td><td class="num">${tXpA.toFixed(2)}</td>
           <td class="num">${tLubL.toFixed(3)}</td><td class="num">${tLubA.toFixed(2)}</td>
         </tr>`;
       } catch (e) {
