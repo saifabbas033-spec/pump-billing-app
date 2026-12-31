@@ -724,7 +724,30 @@
       const msg = document.getElementById("meterMsg");
       if (!date) { msg.textContent = "⚠️ Date select karein!"; msg.style.color = "red"; return; }
 
-      const nextDip = document.getElementById("mNextDip").value.trim();
+      const nextDipRaw = document.getElementById("mNextDip").value.trim();
+      const nextDipVal = parseFloat(nextDipRaw);
+      if (!nextDipRaw || isNaN(nextDipVal) || nextDipVal <= 0) {
+        const warn = "⚠️ Jab tak Next Day Dip nahi dalenge tab tak entry save nahi hogi!";
+        msg.textContent = warn;
+        msg.style.color = "red";
+        alert(warn);
+        document.getElementById("mNextDip").focus();
+        return;
+      }
+
+      const testRaw = document.getElementById("mTest").value.trim();
+      const testVal = parseFloat(testRaw);
+      if (!testRaw || isNaN(testVal) || testVal <= 0) {
+        const ok = confirm("Aapne testing nahi dala hai, kya phir bhi save karna chahte hai?");
+        if (!ok) {
+          msg.textContent = "⚠️ Testing pending — save cancel kiya gaya.";
+          msg.style.color = "#c62828";
+          document.getElementById("mTest").focus();
+          return;
+        }
+      }
+
+      const nextDip = nextDipRaw;
       const nextVol = document.getElementById("mNextVol").value.trim();
 
       const payload = {
@@ -735,7 +758,7 @@
         cm1: parseFloat(document.getElementById("mCM1").value) || 0,
         cm2: parseFloat(document.getElementById("mCM2").value) || 0,
         cm3: parseFloat(document.getElementById("mCM3").value) || 0,
-        testing: parseFloat(document.getElementById("mTest").value) || 0,
+        testing: isNaN(testVal) ? 0 : testVal,
         sale: parseFloat(document.getElementById("mSale").value) || 0,
         cumSale: parseFloat(document.getElementById("mCumSale").value) || 0,
         variation: parseFloat(document.getElementById("mVar").value) || 0,
