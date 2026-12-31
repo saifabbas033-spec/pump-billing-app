@@ -269,7 +269,7 @@
       <button class="btn btn-secondary" onclick="loadLastMeterState()">Reload Opening Readings</button>
       <span id="meterMsg" style="font-weight:bold;"></span>
 
-      <div class="sub-heading" style="margin-top:18px;">Last 3 Entries (Sheet)</div>
+      <div class="sub-heading" style="margin-top:18px;">Last 10 Entries (Sheet)</div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -282,7 +282,7 @@
               <th class="num">Total Var</th>
             </tr>
           </thead>
-          <tbody id="last3MeterBody"></tbody>
+          <tbody id="last10MeterBody"></tbody>
         </table>
       </div>
     </div>
@@ -644,15 +644,15 @@
       return "nextDayCarry_" + fuel;
     }
 
-    function renderLast3MeterEntries(list) {
-      const tbody = document.getElementById("last3MeterBody");
+    function renderLast10MeterEntries(list) {
+      const tbody = document.getElementById("last10MeterBody");
       if (!tbody) return;
       tbody.innerHTML = "";
       if (!Array.isArray(list) || !list.length) {
         tbody.innerHTML = "<tr><td colspan='6' style='text-align:center; color:#666;'>Koi entry nahi mili.</td></tr>";
         return;
       }
-      list.forEach(r => {
+      list.slice(0, 10).forEach(r => {
         const v = Number(r.variation) || 0;
         const tv = Number(r.totalVariation) || 0;
         tbody.innerHTML += `<tr>
@@ -713,7 +713,7 @@
         document.getElementById("mRec").value = "0";
         document.getElementById("mTest").value = "0";
 
-        renderLast3MeterEntries(s.last3Entries || []);
+        renderLast10MeterEntries(s.last3Entries || []);
         msg.textContent = "Ready!"; msg.style.color = "green";
         calcMeterAll();
       } catch (e) { msg.textContent = ""; }
