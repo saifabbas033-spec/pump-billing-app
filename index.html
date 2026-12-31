@@ -262,6 +262,7 @@
         <div><label>Cumulative Sale</label><input type="text" id="mCumSale" readonly /></div>
         <div><label>Variation (+ / -)</label><input type="text" id="mVar" readonly /></div>
         <div><label>Cumulative Variation</label><input type="text" id="mTotVar" readonly /></div>
+        <div><label>Actual Cumulative Variation</label><input type="text" id="mActualTotVar" readonly /></div>
         <div><label>Rate Difference</label><input type="text" id="mRateDiff" readonly /></div>
         <div><label>Amount (₹)</label><input type="text" id="mAmt" readonly /></div>
         <div><label>Total Amount</label><input type="text" id="mTotAmt" readonly /></div>
@@ -508,7 +509,7 @@
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzdEXa82vIEnLCTGS8moDzaHE2kDafk3Jm95rGGZRNqjR3cY0cWdo_SzjXPggeG-vI_/exec";
     let vehicleDataList = [], fuelRates = {}, dipHistoryCache = [], challanHistoryCache = [];
-    let meterState = { prevCumSale: 0, prevTotVar: 0, prevTotAmt: 0, prevTotPL: 0 };
+    let meterState = { prevCumSale: 0, prevTotVar: 0, prevActualTotVar: 0, prevTotAmt: 0, prevTotPL: 0 };
 
     const today = new Date();
     const curDate = today.toISOString().split("T")[0];
@@ -686,8 +687,11 @@
         const res = await fetch(`${SCRIPT_URL}?action=getLastMeterState&fuelType=${encodeURIComponent(fuel)}`);
         const s = await res.json();
         meterState = {
-          prevCumSale: s.prevCumSale || 0, prevTotVar: s.prevTotVar || 0,
-          prevTotAmt: s.prevTotAmt || 0, prevTotPL: s.prevTotPL || 0
+          prevCumSale: s.prevCumSale || 0,
+          prevTotVar: s.prevTotVar || 0,
+          prevActualTotVar: (s.prevActualTotVar !== undefined) ? s.prevActualTotVar : (s.prevTotVar || 0),
+          prevTotAmt: s.prevTotAmt || 0,
+          prevTotPL: s.prevTotPL || 0
         };
         const nextDate = s.lastDate ? getNextDateStr(s.lastDate) : document.getElementById("mDate").value;
         if (s.lastDate) document.getElementById("mDate").value = s.lastDate;
@@ -733,6 +737,7 @@
       const nextVol = hasNextVol ? parseFloat(nextVolRaw) : 0;
       const rec = parseFloat(document.getElementById("mRec").value) || 0;
       const test = parseFloat(document.getElementById("mTest").value) || 0;
+      const manualActualDed = parseFloat(document.getElementById("mActualTestDed").value) || 0;
       const rate = parseFloat(document.getElementById("mRate").value) || 0;
       const prevRate = parseFloat(document.getElementById("mPrevRate").value) || rate;
 
@@ -744,6 +749,14 @@
       const cumSale = meterState.prevCumSale + sale;
       const variation = (vol > 0 && hasNextVol) ? ((nextVol - vol) - rec + sale) : 0;
       const totVar = meterState.prevTotVar + variation;
+
+      const fixedTest = (fuel === "XP") ? 5 : 10;
+      const extraTest = (vol > 0 && hasNextVol)
+        ? (manualActualDed > 0 ? manualActualDed : Math.max(0, fixedTest - test))
+        : 0;
+      const actualVar = (vol > 0 && hasNextVol) ? (variation + extraTest) : 0;
+      const actualTotVar = meterState.prevActualTotVar + actualVar;
+
       const rateDiff = rate - prevRate;
       const amount = sale * rate;
       const totAmt = meterState.prevTotAmt + amount;
@@ -758,6 +771,9 @@
       const totVarEl = document.getElementById("mTotVar");
       totVarEl.value = (totVar >= 0 ? "+" : "") + totVar.toFixed(2);
       totVarEl.style.color = totVar >= 0 ? "#1f7a3f" : "#c62828";
+      const actTotVarEl = document.getElementById("mActualTotVar");
+      actTotVarEl.value = (actualTotVar >= 0 ? "+" : "") + actualTotVar.toFixed(2);
+      actTotVarEl.style.color = actualTotVar >= 0 ? "#1f7a3f" : "#c62828";
       document.getElementById("mRateDiff").value = rateDiff.toFixed(2);
       document.getElementById("mAmt").value = amount.toFixed(2);
       document.getElementById("mTotAmt").value = totAmt.toFixed(2);
@@ -816,6 +832,7 @@
         cumSale: parseFloat(document.getElementById("mCumSale").value) || 0,
         variation: parseFloat(document.getElementById("mVar").value) || 0,
         totalVariation: parseFloat(document.getElementById("mTotVar").value) || 0,
+        actualTotalVariation: parseFloat(document.getElementById("mActualTotVar").value) || 0,
         rate: parseFloat(document.getElementById("mRate").value) || 0,
         rateDiff: parseFloat(document.getElementById("mRateDiff").value) || 0,
         amount: parseFloat(document.getElementById("mAmt").value) || 0,
