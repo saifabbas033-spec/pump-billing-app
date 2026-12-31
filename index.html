@@ -274,7 +274,7 @@
       <button class="btn btn-secondary" onclick="loadLastMeterState()">Reload Opening Readings</button>
       <span id="meterMsg" style="font-weight:bold;"></span>
 
-      <div class="sub-heading" style="margin-top:18px;">Last 10 Entries (Sheet)</div>
+      <div class="sub-heading" style="margin-top:18px;">Last 32 Entries (Sheet)</div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -683,7 +683,7 @@
         tbody.innerHTML = "<tr><td colspan='6' style='text-align:center; color:#666;'>Koi entry nahi mili.</td></tr>";
         return;
       }
-      list.slice(0, 10).forEach(r => {
+      list.slice(0, 32).forEach(r => {
         const v = Number(r.variation) || 0;
         const tv = Number(r.totalVariation) || 0;
         tbody.innerHTML += `<tr>
