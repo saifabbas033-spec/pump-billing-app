@@ -656,12 +656,12 @@
         try { carry = JSON.parse(localStorage.getItem(getCarryKey(fuel))); } catch (e) {}
 
         if (carry && (!carry.date || carry.date === nextDate)) {
-          document.getElementById("mDip").value = carry.dip || "";
-          document.getElementById("mVol").value = carry.volume || "";
+          document.getElementById("mDip").value = carry.dip || (s.lastDip || "");
+          document.getElementById("mVol").value = carry.volume || (s.prevVolume || "");
           localStorage.removeItem(getCarryKey(fuel));
         } else {
-          document.getElementById("mDip").value = "";
-          document.getElementById("mVol").value = "";
+          document.getElementById("mDip").value = s.lastDip ? s.lastDip : "";
+          document.getElementById("mVol").value = s.prevVolume ? s.prevVolume : "";
         }
 
         document.getElementById("mNextDip").value = "";
