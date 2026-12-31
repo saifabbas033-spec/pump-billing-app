@@ -84,7 +84,7 @@
 <body>
   <div class="topbar no-print">
     <button class="menu-btn" onclick="openDrawer()" aria-label="Menu">&#9776;</button>
-    <div class="topbar-title" id="pageTitle">Credit Entry (BILLS)</div>
+    <div class="topbar-title" id="pageTitle">Daily Entry (XP / MS / HSD)</div>
   </div>
 
   <div class="drawer-overlay no-print" id="drawerOverlay" onclick="closeDrawer()"></div>
@@ -93,10 +93,10 @@
       <span>M/S Madhupur Automobiles</span>
       <button class="drawer-close" onclick="closeDrawer()">&times;</button>
     </div>
-    <button class="nav-item active" id="nav_entry" onclick="showTab('entry')">1. Credit Entry (BILLS)</button>
-    <button class="nav-item" id="nav_bill" onclick="showTab('bill')">2. Monthly Bill / Print</button>
-    <button class="nav-item" id="nav_history" onclick="showTab('history')">3. Month Bills History</button>
-    <button class="nav-item" id="nav_meter" onclick="showTab('meter')">4. Daily Entry (XP / MS / HSD)</button>
+    <button class="nav-item active" id="nav_meter" onclick="showTab('meter')">1. Daily Entry (XP / MS / HSD)</button>
+    <button class="nav-item" id="nav_entry" onclick="showTab('entry')">2. Credit Entry (BILLS)</button>
+    <button class="nav-item" id="nav_bill" onclick="showTab('bill')">3. Monthly Bill / Print</button>
+    <button class="nav-item" id="nav_history" onclick="showTab('history')">4. Month Bills History</button>
     <button class="nav-item" id="nav_challan" onclick="showTab('challan')">5. Challan (Purchase Bill)</button>
     <button class="nav-item" id="nav_lube" onclick="showTab('lube')">6. Lubricants (Purchase / Sale)</button>
     <button class="nav-item" id="nav_pl" onclick="showTab('pl')">7. P&amp;L &amp; Tank Variation</button>
@@ -108,7 +108,7 @@
 
   <div class="container">
     <!-- 1. CREDIT ENTRY -->
-    <div id="entrySection" class="no-print">
+    <div id="entrySection" style="display:none;" class="no-print">
       <h2>Daily Fuel Entry (BILLS)</h2>
       <div class="grid">
         <div><label>Date</label><input type="date" id="eDate" /></div>
@@ -217,7 +217,7 @@
     </div>
 
     <!-- 4. DAILY ENTRY (XP / MS / HSD) - APP CALCULATED -->
-    <div id="meterSection" style="display:none;" class="no-print">
+    <div id="meterSection" style="display:block;" class="no-print">
       <h2>Daily Entry (ENTRY XP / MS / HSD)</h2>
       <div class="grid">
         <div><label>Date</label><input type="date" id="mDate" /></div>
@@ -499,10 +499,10 @@
     function closeDrawer() { document.getElementById("drawerMenu").classList.remove("open"); document.getElementById("drawerOverlay").classList.remove("open"); }
 
     const TAB_META = {
+      meter: { sec: "meterSection", title: "Daily Entry (XP / MS / HSD)" },
       entry: { sec: "entrySection", title: "Credit Entry (BILLS)" },
       bill: { sec: "billSection", title: "Monthly Bill / Print" },
       history: { sec: "historySection", title: "Month Bills History" },
-      meter: { sec: "meterSection", title: "Daily Entry (XP / MS / HSD)" },
       challan: { sec: "challanSection", title: "Challan (Purchase Bill)" },
       lube: { sec: "lubeSection", title: "Lubricates Entry" },
       pl: { sec: "plSection", title: "P&L & Tank Variation" },
@@ -513,6 +513,8 @@
     };
 
     function showTab(tab) {
+      if (!TAB_META[tab]) tab = "meter";
+      try { localStorage.setItem("activeTab_madhupur", tab); } catch (e) {}
       Object.keys(TAB_META).forEach(k => {
         document.getElementById(TAB_META[k].sec).style.display = k === tab ? "block" : "none";
         document.getElementById("nav_" + k).classList.toggle("active", k === tab);
@@ -1232,7 +1234,14 @@
       showTab("bill"); fetchBillEntries();
     }
 
+    let savedTab = "meter";
+    try {
+      const t = localStorage.getItem("activeTab_madhupur");
+      if (t && TAB_META[t]) savedTab = t;
+    } catch (e) {}
+
     loadVehicles(); loadRates(); loadCustomers(); renderChallanQtyDropdown();
+    showTab(savedTab);
   </script>
   <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
 </body>
