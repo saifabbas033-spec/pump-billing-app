@@ -231,7 +231,8 @@
         </div>
         <div><label>Dip</label><input type="number" step="0.01" id="mDip" oninput="calcDipVolume()" /></div>
         <div><label>Volume (Stock)</label><input type="number" step="0.01" id="mVol" oninput="calcMeterAll()" /></div>
-        <div><label>Previous Volume</label><input type="number" step="0.01" id="mPrevVol" oninput="calcMeterAll()" /></div>
+        <div><label>Next Day Dip</label><input type="number" step="0.01" id="mNextDip" oninput="calcNextDipVolume()" /></div>
+        <div><label>Next Day Volume (Stock)</label><input type="number" step="0.01" id="mNextVol" oninput="calcMeterAll()" /></div>
         <div><label>Receiving (Challan)</label><input type="number" step="0.01" id="mRec" value="0" oninput="calcMeterAll()" /></div>
       </div>
 
@@ -588,20 +589,23 @@
     }
 
     // 20 KL Horizontal Tank (IS:2166-1963 | Dia: 210 cm, Length: 625 cm)
-    function calcDipVolume() {
-      const h = parseFloat(document.getElementById("mDip").value);
-      const volInput = document.getElementById("mVol");
-      if (isNaN(h) || h < 0) {
-        volInput.value = "";
-        calcMeterAll();
-        return;
-      }
+    function computeTankVolume(dipCm) {
+      const h = parseFloat(dipCm);
+      if (isNaN(h) || h < 0) return "";
       const R = 105;
       const L = 625;
       const dip = Math.min(h, 210);
       const area = R * R * Math.acos((R - dip) / R) - (R - dip) * Math.sqrt(2 * R * dip - dip * dip);
-      const volume = (area * L) / 1000;
-      volInput.value = volume.toFixed(2);
+      return ((area * L) / 1000).toFixed(2);
+    }
+
+    function calcDipVolume() {
+      document.getElementById("mVol").value = computeTankVolume(document.getElementById("mDip").value);
+      calcMeterAll();
+    }
+
+    function calcNextDipVolume() {
+      document.getElementById("mNextVol").value = computeTankVolume(document.getElementById("mNextDip").value);
       calcMeterAll();
     }
 
@@ -615,6 +619,10 @@
       const mm = String(dt.getMonth() + 1).padStart(2, "0");
       const dd = String(dt.getDate()).padStart(2, "0");
       return `${yy}-${mm}-${dd}`;
+    }
+
+    function getCarryKey(fuel) {
+      return "nextDayCarry_" + fuel;
     }
 
     // Meter Calculation (App-side)
@@ -636,19 +644,31 @@
           prevCumSale: s.prevCumSale || 0, prevTotVar: s.prevTotVar || 0,
           prevTotAmt: s.prevTotAmt || 0, prevTotPL: s.prevTotPL || 0
         };
-        if (s.lastDate) document.getElementById("mDate").value = getNextDateStr(s.lastDate);
-        document.getElementById("mPrevVol").value = s.prevVolume || 0;
+        const nextDate = s.lastDate ? getNextDateStr(s.lastDate) : document.getElementById("mDate").value;
+        if (s.lastDate) document.getElementById("mDate").value = nextDate;
         document.getElementById("mOM1").value = s.om1 || 0;
         document.getElementById("mOM2").value = s.om2 || 0;
         document.getElementById("mOM3").value = s.om3 || 0;
         document.getElementById("mPrevRate").value = s.prevRate || 0;
         if (s.prevRate) document.getElementById("mRate").value = s.prevRate;
 
+        let carry = null;
+        try { carry = JSON.parse(localStorage.getItem(getCarryKey(fuel))); } catch (e) {}
+
+        if (carry && (!carry.date || carry.date === nextDate)) {
+          document.getElementById("mDip").value = carry.dip || "";
+          document.getElementById("mVol").value = carry.volume || "";
+          localStorage.removeItem(getCarryKey(fuel));
+        } else {
+          document.getElementById("mDip").value = "";
+          document.getElementById("mVol").value = "";
+        }
+
+        document.getElementById("mNextDip").value = "";
+        document.getElementById("mNextVol").value = "";
         document.getElementById("mCM1").value = "";
         document.getElementById("mCM2").value = "";
         document.getElementById("mCM3").value = "";
-        document.getElementById("mDip").value = "";
-        document.getElementById("mVol").value = "";
         document.getElementById("mRec").value = "0";
         document.getElementById("mTest").value = "0";
 
@@ -657,11 +677,13 @@
       } catch (e) { msg.textContent = ""; }
     }
 
-    // Live Variation Calculation matching Excel formula: (Volume - Previous Volume) - Receiving + Sale
+    // Live Variation Calculation matching Excel formula: (Next Day Volume - Volume) - Receiving + Sale
     function calcMeterAll() {
       const fuel = document.getElementById("mFuel").value;
       const vol = parseFloat(document.getElementById("mVol").value) || 0;
-      const prevVol = parseFloat(document.getElementById("mPrevVol").value) || 0;
+      const nextVolRaw = document.getElementById("mNextVol").value;
+      const hasNextVol = nextVolRaw !== "" && !isNaN(parseFloat(nextVolRaw));
+      const nextVol = hasNextVol ? parseFloat(nextVolRaw) : 0;
       const rec = parseFloat(document.getElementById("mRec").value) || 0;
       const test = parseFloat(document.getElementById("mTest").value) || 0;
       const rate = parseFloat(document.getElementById("mRate").value) || 0;
@@ -673,7 +695,7 @@
 
       const sale = Math.max(0, (m1 + m2 + m3) - test);
       const cumSale = meterState.prevCumSale + sale;
-      const variation = vol > 0 ? ((vol - prevVol) - rec + sale) : 0;
+      const variation = (vol > 0 && hasNextVol) ? ((nextVol - vol) - rec + sale) : 0;
       const totVar = meterState.prevTotVar + variation;
       const rateDiff = rate - prevRate;
       const amount = sale * rate;
@@ -699,6 +721,10 @@
       const date = document.getElementById("mDate").value;
       const msg = document.getElementById("meterMsg");
       if (!date) { msg.textContent = "⚠️ Date select karein!"; msg.style.color = "red"; return; }
+
+      const nextDip = document.getElementById("mNextDip").value.trim();
+      const nextVol = document.getElementById("mNextVol").value.trim();
+
       const payload = {
         action: "addMeterEntry", date, fuelType: fuel,
         dip: parseFloat(document.getElementById("mDip").value) || 0,
@@ -727,6 +753,13 @@
           msg.textContent = "⚠️ " + result.message; msg.style.color = "red";
           alert(result.message);
           return;
+        }
+        if (nextDip || nextVol) {
+          localStorage.setItem(getCarryKey(fuel), JSON.stringify({
+            date: getNextDateStr(date),
+            dip: nextDip,
+            volume: nextVol || computeTankVolume(nextDip)
+          }));
         }
         msg.textContent = `Saved in ENTRY ${fuel}!`; msg.style.color = "green";
         loadLastMeterState();
