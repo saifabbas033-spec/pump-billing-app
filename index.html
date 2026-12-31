@@ -596,8 +596,8 @@
         calcMeterAll();
         return;
       }
-      const R = 105; // Radius = 210 / 2 cm
-      const L = 625; // Length = 625 cm
+      const R = 105;
+      const L = 625;
       const dip = Math.min(h, 210);
       const area = R * R * Math.acos((R - dip) / R) - (R - dip) * Math.sqrt(2 * R * dip - dip * dip);
       const volume = (area * L) / 1000;
@@ -644,7 +644,6 @@
         document.getElementById("mPrevRate").value = s.prevRate || 0;
         if (s.prevRate) document.getElementById("mRate").value = s.prevRate;
 
-        // Fresh entry fields clear karein
         document.getElementById("mCM1").value = "";
         document.getElementById("mCM2").value = "";
         document.getElementById("mCM3").value = "";
@@ -658,10 +657,9 @@
       } catch (e) { msg.textContent = ""; }
     }
 
+    // Morning Dip Logic: kal ke dip par pichle din ka variation calculate hoga
     function calcMeterAll() {
       const fuel = document.getElementById("mFuel").value;
-      const vol = parseFloat(document.getElementById("mVol").value) || 0;
-      const prevVol = parseFloat(document.getElementById("mPrevVol").value) || 0;
       const rec = parseFloat(document.getElementById("mRec").value) || 0;
       const test = parseFloat(document.getElementById("mTest").value) || 0;
       const rate = parseFloat(document.getElementById("mRate").value) || 0;
@@ -673,9 +671,8 @@
 
       const sale = Math.max(0, (m1 + m2 + m3) - test);
       const cumSale = meterState.prevCumSale + sale;
-      const bookStock = prevVol + rec - sale;
-      const variation = vol > 0 ? (vol - bookStock) : 0;
-      const totVar = meterState.prevTotVar + variation;
+      const variation = 0;
+      const totVar = meterState.prevTotVar;
       const rateDiff = rate - prevRate;
       const amount = sale * rate;
       const totAmt = meterState.prevTotAmt + amount;
@@ -685,8 +682,8 @@
       document.getElementById("mSale").value = sale.toFixed(2);
       document.getElementById("mCumSale").value = cumSale.toFixed(2);
       const varEl = document.getElementById("mVar");
-      varEl.value = (variation >= 0 ? "+" : "") + variation.toFixed(2);
-      varEl.style.color = variation >= 0 ? "#1f7a3f" : "#c62828";
+      varEl.value = "+0.00";
+      varEl.style.color = "#1f7a3f";
       document.getElementById("mTotVar").value = (totVar >= 0 ? "+" : "") + totVar.toFixed(2);
       document.getElementById("mRateDiff").value = rateDiff.toFixed(2);
       document.getElementById("mAmt").value = amount.toFixed(2);
@@ -808,7 +805,6 @@
       msg.textContent = `${fuel} ${qty}L Saved!`; msg.style.color = "green";
     }
 
-    // Challan Calculation (with Cess)
     function calcChallanGross() {
       const ex = parseFloat(document.getElementById("cExVal").value) || 0;
       const cess = parseFloat(document.getElementById("cCess").value) || 0;
@@ -822,7 +818,7 @@
       const quantity = parseFloat(document.getElementById("cQty").value) || 0;
       const ex = parseFloat(document.getElementById("cExVal").value) || 0;
       const cess = parseFloat(document.getElementById("cCess").value) || 0;
-      const exValue = ex + cess; // Sheet ke Ex. Value + Cess column mein Basic + Cess jayega
+      const exValue = ex + cess;
       const vatTax = parseFloat(document.getElementById("cVat").value) || 0;
       const grossAmount = parseFloat(document.getElementById("cGross").value) || 0;
       const msg = document.getElementById("challanMsg");
@@ -836,7 +832,6 @@
       } catch (e) { msg.textContent = "Error saving."; msg.style.color = "red"; }
     }
 
-    // Lubricants Calculation
     function onLubeTypeChange() {
       document.getElementById("lProfitWrap").style.display = document.getElementById("lType").value === "SALE" ? "block" : "none";
     }
@@ -886,7 +881,6 @@
       } catch (e) { tbody.innerHTML = "<tr><td colspan='5'>Load error.</td></tr>"; }
     }
 
-    // 9. Dip / Volume / Sale History (XP / MS / HSD - No Variation)
     async function loadDipHistory() {
       const month = document.getElementById("dhMonth").value;
       const tbody = document.getElementById("dhBody");
@@ -930,7 +924,6 @@
       });
     }
 
-    // 10. Challan History / Print (PDF Format)
     async function loadChallanHistory() {
       const month = document.getElementById("chMonth").value;
       const container = document.getElementById("chTablesContainer");
@@ -1015,7 +1008,6 @@
       container.innerHTML = html || "<p style='color:red; text-align:center;'>Is month koi challan entry nahi hai.</p>";
     }
 
-    // 11. Total Sale History / Print (ACTUAL SALE + LUBRICATES)
     async function loadTotalSaleHistory() {
       const month = document.getElementById("tsMonth").value;
       const tbody = document.getElementById("tsTableBody");
@@ -1064,7 +1056,6 @@
       }
     }
 
-    // Existing Credit Bill functions
     function calcEntryAmt() { document.getElementById("eAmount").value = ((parseFloat(document.getElementById("eLiters").value) || 0) * (parseFloat(document.getElementById("eRate").value) || 0)).toFixed(2); }
     async function loadVehicles() {
       try {
