@@ -352,14 +352,41 @@
           </select>
         </div>
         <div><label>Date</label><input type="date" id="lDate" /></div>
-        <div><label>Item Name</label><input type="text" id="lName" placeholder="2T Oil / Engine Oil" /></div>
-        <div><label>Liters / Qty</label><input type="number" step="0.01" id="lLiters" oninput="calcLubeAmt()" /></div>
+        <div>
+          <label>Item Name</label>
+          <select id="lName" onchange="onLubeItemSelect()"></select>
+        </div>
+        <div>
+          <label>Liters / Qty</label>
+          <select id="lLiters" onchange="calcLubeAmt()"></select>
+        </div>
         <div><label>Rate (₹)</label><input type="number" step="0.01" id="lRate" oninput="calcLubeAmt()" /></div>
         <div><label>Amount (₹)</label><input type="number" step="0.01" id="lAmt" readonly /></div>
         <div id="lProfitWrap"><label>Profit (₹)</label><input type="number" step="0.01" id="lProfit" value="0" /></div>
       </div>
       <button class="btn btn-primary" onclick="saveLubricant()">Save Lubricant Entry</button>
+      <button type="button" class="btn btn-secondary" onclick="toggleBox('lubeAddBox')">+ Naya Item / Liters Add</button>
       <span id="lubeMsg" style="font-weight:bold;"></span>
+
+      <div id="lubeAddBox" style="display:none; margin-top:12px; padding:12px; background:#f8fafc; border:1px solid #ddd; border-radius:8px; max-width:520px;">
+        <label style="margin-bottom:8px; color:#1a3c6e;">Dropdown mein Naya Item ya Liters Add Karein</label>
+        <div class="grid" style="margin-bottom:8px;">
+          <div>
+            <label>Item Name</label>
+            <input type="text" id="newLubeName" placeholder="e.g. Servo 4T 20W40" />
+          </div>
+          <div>
+            <label>Liters / Qty</label>
+            <input type="number" step="0.001" id="newLubeLiters" placeholder="e.g. 0.900 ya 1" />
+          </div>
+          <div>
+            <label>Default Rate (₹) (Optional)</label>
+            <input type="number" step="0.01" id="newLubeRate" placeholder="0" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-success" style="margin:0;" onclick="saveLubeDropdownOption()">Save to Dropdown</button>
+        <span id="lubeAddMsg" style="font-size:13px; font-weight:bold; margin-left:8px;"></span>
+      </div>
     </div>
 
     <!-- 7. P&L & TANK VARIATION SUMMARY -->
@@ -633,7 +660,6 @@
       calcMeterAll();
     }
 
-    // Next date helper (YYYY-MM-DD + 1 day)
     function getNextDateStr(dateStr) {
       if (!dateStr) return "";
       const [y, m, d] = dateStr.split("-").map(Number);
@@ -671,7 +697,6 @@
       });
     }
 
-    // Meter Calculation (App-side)
     function onMeterFuelChange() {
       const fuel = document.getElementById("mFuel").value;
       document.querySelectorAll(".ms-hsd-only").forEach(el => el.style.display = (fuel === "MS" || fuel === "HSD") ? "block" : "none");
@@ -728,7 +753,6 @@
       } catch (e) { msg.textContent = ""; }
     }
 
-    // Live Variation Calculation matching Excel formula: (Next Day Volume - Volume) - Receiving + Sale
     function calcMeterAll() {
       const fuel = document.getElementById("mFuel").value;
       const vol = parseFloat(document.getElementById("mVol").value) || 0;
@@ -962,6 +986,107 @@
       } catch (e) { msg.textContent = "Error saving."; msg.style.color = "red"; }
     }
 
+    // Lubricants Dropdowns (Item Name + Liters / Qty)
+    const DEFAULT_LUBE_ITEMS = [
+      { name: "2T Oil", liters: 0.5, rate: 0 },
+      { name: "4T Engine Oil", liters: 0.9, rate: 0 },
+      { name: "Engine Oil", liters: 1, rate: 0 },
+      { name: "Gear Oil", liters: 1, rate: 0 },
+      { name: "Hydraulic Oil", liters: 5, rate: 0 },
+      { name: "Coolant", liters: 1, rate: 0 },
+      { name: "Distilled Water", liters: 1, rate: 0 },
+      { name: "Grease", liters: 0.5, rate: 0 }
+    ];
+    const DEFAULT_LUBE_LITERS = [0.25, 0.5, 0.9, 1, 1.2, 2.5, 3, 3.5, 5, 7.5, 10, 15, 20];
+
+    function getLubeItems() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("lubeItemsList"));
+        return (Array.isArray(saved) && saved.length) ? saved : DEFAULT_LUBE_ITEMS;
+      } catch (e) { return DEFAULT_LUBE_ITEMS; }
+    }
+    function getLubeLitersList() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("lubeLitersList"));
+        return (Array.isArray(saved) && saved.length) ? saved : DEFAULT_LUBE_LITERS;
+      } catch (e) { return DEFAULT_LUBE_LITERS; }
+    }
+    function renderLubeDropdowns(selectedItem, selectedLit) {
+      const itemSel = document.getElementById("lName");
+      const litSel = document.getElementById("lLiters");
+      if (!itemSel || !litSel) return;
+
+      const items = getLubeItems();
+      itemSel.innerHTML = '<option value="">-- Select Item --</option>';
+      items.forEach(it => {
+        const o = document.createElement("option");
+        o.value = it.name;
+        o.textContent = it.name;
+        itemSel.appendChild(o);
+      });
+      if (selectedItem) itemSel.value = selectedItem;
+
+      const lits = getLubeLitersList().slice().sort((a, b) => a - b);
+      litSel.innerHTML = '<option value="">-- Select Liters / Qty --</option>';
+      lits.forEach(l => {
+        const o = document.createElement("option");
+        o.value = l;
+        o.textContent = l + " L";
+        litSel.appendChild(o);
+      });
+      if (selectedLit !== undefined && selectedLit !== "") litSel.value = String(selectedLit);
+    }
+    function onLubeItemSelect() {
+      const name = document.getElementById("lName").value;
+      const item = getLubeItems().find(it => it.name === name);
+      if (item) {
+        if (item.liters > 0) document.getElementById("lLiters").value = String(item.liters);
+        if (item.rate > 0) document.getElementById("lRate").value = item.rate;
+      }
+      calcLubeAmt();
+    }
+    function saveLubeDropdownOption() {
+      const newName = document.getElementById("newLubeName").value.trim();
+      const newLit = parseFloat(document.getElementById("newLubeLiters").value);
+      const newRate = parseFloat(document.getElementById("newLubeRate").value) || 0;
+      const msg = document.getElementById("lubeAddMsg");
+
+      if (!newName && (isNaN(newLit) || newLit <= 0)) {
+        msg.textContent = "⚠️ Item Name ya Liters bharein!";
+        msg.style.color = "red";
+        return;
+      }
+
+      const lits = getLubeLitersList();
+      if (!isNaN(newLit) && newLit > 0 && !lits.includes(newLit)) {
+        lits.push(newLit);
+        localStorage.setItem("lubeLitersList", JSON.stringify(lits));
+      }
+
+      const items = getLubeItems();
+      if (newName) {
+        const idx = items.findIndex(it => it.name.toLowerCase() === newName.toLowerCase());
+        const entry = {
+          name: newName,
+          liters: (!isNaN(newLit) && newLit > 0) ? newLit : (idx !== -1 ? items[idx].liters : 1),
+          rate: newRate > 0 ? newRate : (idx !== -1 ? items[idx].rate : 0)
+        };
+        if (idx !== -1) items[idx] = entry;
+        else items.push(entry);
+        localStorage.setItem("lubeItemsList", JSON.stringify(items));
+      }
+
+      renderLubeDropdowns(newName || document.getElementById("lName").value, (!isNaN(newLit) && newLit > 0) ? newLit : document.getElementById("lLiters").value);
+      if (newName) onLubeItemSelect();
+      else calcLubeAmt();
+
+      document.getElementById("newLubeName").value = "";
+      document.getElementById("newLubeLiters").value = "";
+      document.getElementById("newLubeRate").value = "";
+      msg.textContent = "Dropdown mein Save ho gaya!";
+      msg.style.color = "green";
+    }
+
     function onLubeTypeChange() {
       document.getElementById("lProfitWrap").style.display = document.getElementById("lType").value === "SALE" ? "block" : "none";
     }
@@ -979,12 +1104,13 @@
       const amount = parseFloat(document.getElementById("lAmt").value) || 0;
       const profit = parseFloat(document.getElementById("lProfit").value) || 0;
       const msg = document.getElementById("lubeMsg");
-      if (!date || !name || liters <= 0) { msg.textContent = "⚠️ Details bharein!"; msg.style.color = "red"; return; }
+      if (!date || !name || liters <= 0) { msg.textContent = "⚠️ Item Name aur Liters select karein!"; msg.style.color = "red"; return; }
       msg.textContent = "Saving..."; msg.style.color = "#1a3c6e";
       try {
         await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "addLubricant", entryType, date, name, liters, rate, amount, profit }) });
         msg.textContent = "Saved in LUBRICATES!"; msg.style.color = "green";
         ["lName", "lLiters", "lRate", "lAmt"].forEach(id => document.getElementById(id).value = "");
+        document.getElementById("lProfit").value = "0";
       } catch (e) { msg.textContent = "Error saving."; msg.style.color = "red"; }
     }
 
@@ -1308,7 +1434,7 @@
       if (t && TAB_META[t]) savedTab = t;
     } catch (e) {}
 
-    loadVehicles(); loadRates(); loadCustomers(); renderChallanQtyDropdown();
+    loadVehicles(); loadRates(); loadCustomers(); renderChallanQtyDropdown(); renderLubeDropdowns();
     showTab(savedTab);
   </script>
   <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
