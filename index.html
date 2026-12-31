@@ -248,6 +248,10 @@
 
       <div class="grid">
         <div><label>Testing (Liters)</label><input type="number" step="0.01" id="mTest" value="0" oninput="calcMeterAll()" /></div>
+        <div>
+          <label>Actual Sale Testing (- L)</label>
+          <input type="number" step="0.01" id="mActualTestDed" placeholder="Optional (sirf Actual Sale)" oninput="calcMeterAll()" />
+        </div>
         <div><label>Rate (₹)</label><input type="number" step="0.01" id="mRate" oninput="calcMeterAll()" /></div>
         <div><label>Prev Rate (₹)</label><input type="number" step="0.01" id="mPrevRate" oninput="calcMeterAll()" /></div>
       </div>
@@ -712,6 +716,7 @@
         document.getElementById("mCM3").value = "";
         document.getElementById("mRec").value = "0";
         document.getElementById("mTest").value = "0";
+        document.getElementById("mActualTestDed").value = "";
 
         renderLast10MeterEntries(s.last3Entries || []);
         msg.textContent = "Ready!"; msg.style.color = "green";
@@ -806,6 +811,7 @@
         cm2: parseFloat(document.getElementById("mCM2").value) || 0,
         cm3: parseFloat(document.getElementById("mCM3").value) || 0,
         testing: isNaN(testVal) ? 0 : testVal,
+        actualTestDed: parseFloat(document.getElementById("mActualTestDed").value) || 0,
         sale: parseFloat(document.getElementById("mSale").value) || 0,
         cumSale: parseFloat(document.getElementById("mCumSale").value) || 0,
         variation: parseFloat(document.getElementById("mVar").value) || 0,
