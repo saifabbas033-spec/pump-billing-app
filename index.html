@@ -657,9 +657,11 @@
       } catch (e) { msg.textContent = ""; }
     }
 
-    // Morning Dip Logic: kal ke dip par pichle din ka variation calculate hoga
+    // Live Variation Calculation matching Excel formula: (Volume - Previous Volume) - Receiving + Sale
     function calcMeterAll() {
       const fuel = document.getElementById("mFuel").value;
+      const vol = parseFloat(document.getElementById("mVol").value) || 0;
+      const prevVol = parseFloat(document.getElementById("mPrevVol").value) || 0;
       const rec = parseFloat(document.getElementById("mRec").value) || 0;
       const test = parseFloat(document.getElementById("mTest").value) || 0;
       const rate = parseFloat(document.getElementById("mRate").value) || 0;
@@ -671,8 +673,8 @@
 
       const sale = Math.max(0, (m1 + m2 + m3) - test);
       const cumSale = meterState.prevCumSale + sale;
-      const variation = 0;
-      const totVar = meterState.prevTotVar;
+      const variation = vol > 0 ? ((vol - prevVol) - rec + sale) : 0;
+      const totVar = meterState.prevTotVar + variation;
       const rateDiff = rate - prevRate;
       const amount = sale * rate;
       const totAmt = meterState.prevTotAmt + amount;
@@ -682,8 +684,8 @@
       document.getElementById("mSale").value = sale.toFixed(2);
       document.getElementById("mCumSale").value = cumSale.toFixed(2);
       const varEl = document.getElementById("mVar");
-      varEl.value = "+0.00";
-      varEl.style.color = "#1f7a3f";
+      varEl.value = (variation >= 0 ? "+" : "") + variation.toFixed(2);
+      varEl.style.color = variation >= 0 ? "#1f7a3f" : "#c62828";
       document.getElementById("mTotVar").value = (totVar >= 0 ? "+" : "") + totVar.toFixed(2);
       document.getElementById("mRateDiff").value = rateDiff.toFixed(2);
       document.getElementById("mAmt").value = amount.toFixed(2);
