@@ -257,7 +257,7 @@
         <div><label>Sale (Liters)</label><input type="text" id="mSale" readonly /></div>
         <div><label>Cumulative Sale</label><input type="text" id="mCumSale" readonly /></div>
         <div><label>Variation (+ / -)</label><input type="text" id="mVar" readonly /></div>
-        <div><label>Total Variation</label><input type="text" id="mTotVar" readonly /></div>
+        <div><label>Cumulative Variation</label><input type="text" id="mTotVar" readonly /></div>
         <div><label>Rate Difference</label><input type="text" id="mRateDiff" readonly /></div>
         <div><label>Amount (₹)</label><input type="text" id="mAmt" readonly /></div>
         <div><label>Total Amount</label><input type="text" id="mTotAmt" readonly /></div>
@@ -708,7 +708,9 @@
       const varEl = document.getElementById("mVar");
       varEl.value = (variation >= 0 ? "+" : "") + variation.toFixed(2);
       varEl.style.color = variation >= 0 ? "#1f7a3f" : "#c62828";
-      document.getElementById("mTotVar").value = (totVar >= 0 ? "+" : "") + totVar.toFixed(2);
+      const totVarEl = document.getElementById("mTotVar");
+      totVarEl.value = (totVar >= 0 ? "+" : "") + totVar.toFixed(2);
+      totVarEl.style.color = totVar >= 0 ? "#1f7a3f" : "#c62828";
       document.getElementById("mRateDiff").value = rateDiff.toFixed(2);
       document.getElementById("mAmt").value = amount.toFixed(2);
       document.getElementById("mTotAmt").value = totAmt.toFixed(2);
